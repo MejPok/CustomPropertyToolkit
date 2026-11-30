@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CustomPropertyToolkit.Attributes/CustomPropertyToolkit.Attributes.csproj" />
+  <Project Path="Generator/Generator.csproj" />
+  <Project Path="Sample/Sample.csproj" />
+  <Project Path="Testing/Testing.csproj" />
+</Solution>
