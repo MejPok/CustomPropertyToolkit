@@ -11,6 +11,9 @@
   <ItemGroup>
     <ProjectReference Include="..\CustomPropertyToolkit.Attributes\CustomPropertyToolkit.Attributes.csproj" />
     <ProjectReference Include="..\Testing\Testing.csproj" />
+	  <ProjectReference Include="..\Generator\Generator.csproj"
+                  OutputItemType="Analyzer"
+                  ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>
