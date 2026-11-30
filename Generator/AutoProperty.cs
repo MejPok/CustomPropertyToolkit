@@ -131,17 +131,9 @@ namespace Generator
             source.AppendLine($"if({field.Name} != value)");
             source.AppendLine("{");
 
-            var hasMaxLength = field.GetAttributes()
-                .FirstOrDefault(attribute =>
-                    attribute.AttributeClass?.ToDisplayString() == "CustomPropertyToolkit.Attributes.MaxLengthAttribute");
-
-            if (hasMaxLength != null)
-            {
-                source.AppendLine($"if(value.Length > {hasMaxLength.ConstructorArguments[0].Value})");
-                source.AppendLine("{ return; }");
 
 
-            }
+            ValidationGenerator.ValidateAttribute(ref source, field); 
 
             source.AppendLine($"{field.Name} = value;");
             source.AppendLine($"PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName})));");
