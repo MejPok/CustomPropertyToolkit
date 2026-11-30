@@ -1,6 +1,4 @@
 ﻿using CustomPropertyToolkit.Attributes;
-using Microsoft.VisualStudio.TestPlatform.CommunicationUtilities;
-using System.ComponentModel;
 using System.Windows;
 
 namespace Sample
@@ -9,17 +7,16 @@ namespace Sample
     /// Interaction logic for MainWindow.xaml
     /// </summary>
     /// 
-    public partial class MainWindow : Window, INotifyPropertyChanged
+    public partial class MainWindow : Window
     {
-        [AutoProperty]
-        public string message = "meow";
 
-        public event PropertyChangedEventHandler? PropertyChanged;
+        [AutoProperty]
+        [MaxLength(4)]
+        public string _message = "meow";
         public MainWindow()
         {
             InitializeComponent();
             DataContext = this;
-            textOutput.Text = Message;
         }
     }
 }

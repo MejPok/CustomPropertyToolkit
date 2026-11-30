@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using System.Text;
+using static System.Net.WebRequestMethods;
 
 namespace Generator
 {
@@ -12,7 +13,6 @@ namespace Generator
         {
             var fieldsByClass = context.SyntaxProvider //najde podle classy
                     .ForAttributeWithMetadataName(
-
                         "CustomPropertyToolkit.Attributes.AutoProperty",
                         (node, _) => node is VariableDeclaratorSyntax,
                         (syntaxContext, _) => syntaxContext.TargetSymbol as IFieldSymbol)
@@ -55,7 +55,7 @@ namespace Generator
 
             }
 
-            var namespaceName = type.ContainingNamespace.IsGlobalNamespace;
+            var namespaceName = type.ContainingNamespace;
 
 
 
@@ -67,18 +67,21 @@ namespace Generator
 
             if (namespaceName != null) //vytvorim radoby namespace
             {
-                source.AppendLine($"namespace {namespaceName};");
+                source.AppendLine($"namespace {namespaceName}");
                 source.AppendLine("{");
 
             }
 
 
-            source.AppendLine($"{accessibility} partial class {type.Name}");
+            source.AppendLine($"{accessibility} partial class {type.Name} : global::System.ComponentModel.INotifyPropertyChanged");
             source.AppendLine("{");
 
+            source.AppendLine("    public event global::System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;");
+           
 
-            foreach(var filed in fields)
+            foreach (var filed in fields)
             {
+
                 GenerateProperty(ref source, filed);
             }
             
@@ -115,7 +118,6 @@ namespace Generator
                 SymbolDisplayFormat.FullyQualifiedFormat
             );
 
-
             source.AppendLine($"public {propertyType} {propertyName}");
 
             source.AppendLine("{");
@@ -127,8 +129,23 @@ namespace Generator
             //setter
 
             source.AppendLine($"if({field.Name} != value)");
+            source.AppendLine("{");
+
+            var hasMaxLength = field.GetAttributes()
+                .FirstOrDefault(attribute =>
+                    attribute.AttributeClass?.ToDisplayString() == "CustomPropertyToolkit.Attributes.MaxLengthAttribute");
+
+            if (hasMaxLength != null)
+            {
+                source.AppendLine($"if(value.Length > {hasMaxLength.ConstructorArguments[0].Value})");
+                source.AppendLine("{ return; }");
+
+
+            }
+
             source.AppendLine($"{field.Name} = value;");
             source.AppendLine($"PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName})));");
+            source.AppendLine("}");
 
 
             source.AppendLine("}"); //setterend

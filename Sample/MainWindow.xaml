@@ -8,6 +8,6 @@
         Title="MainWindow" Height="450" Width="800">
     <Grid>
         <TextBox Width="250" Background="AliceBlue" Height="50" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"/>
-        <TextBlock Width="250" Background="AntiqueWhite" Height="50" Margin="0,0,0,120" Name="textOutput"/>
+        <TextBlock Width="250" Background="AntiqueWhite" Height="50" Margin="0,0,0,120" Name="textOutput" Text="{Binding Message}"/>
     </Grid>
 </Window>
