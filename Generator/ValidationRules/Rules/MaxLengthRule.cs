@@ -1,19 +1,26 @@
-﻿using System.Text;
+﻿using Generator.ValidationRules;
+using System.Text;
 
 namespace Generator.ValidationRules.Rules
 {
     internal class MaxLengthRule : IValidationRule
     {
         public string AttributeName => "Attributes.MaxLengthAttribute";
+        
         public void Generate(
             StringBuilder source,
             Microsoft.CodeAnalysis.IFieldSymbol field,
+            string propertyName,
             Microsoft.CodeAnalysis.AttributeData attribute)
         {
             
-            source.AppendLine($"string stringVal = string.Empty;");
-            source.AppendLine($"stringVal += value;");
-            source.AppendLine($"if(stringVal.Length > {attribute.ConstructorArguments[0].Value}) return;");
+            source.AppendLine($"string maxLengthVal = string.Empty;");
+            source.AppendLine($"maxLengthVal += value;");
+            source.AppendLine($"if(maxLengthVal.Length > {attribute.ConstructorArguments[0].Value})");
+            source.AppendLine("{");
+            source.AppendLine($"{propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value is too long.\"));");
+            source.AppendLine("return;");
+            source.AppendLine("}");
         }
 
     }

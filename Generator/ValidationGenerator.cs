@@ -13,8 +13,9 @@ namespace Generator
             new NumbersOnlyRule()
         };
 
-        public static bool ValidateAttribute(ref StringBuilder source, IFieldSymbol field)
+        public static bool ValidateAttribute(ref StringBuilder source, IFieldSymbol field, string propertyName)
         {
+
             foreach (var attribute in field.GetAttributes())
             {
                 var attributeName =
@@ -25,10 +26,12 @@ namespace Generator
                     continue;
                 }
 
+                source.AppendLine($"            {propertyName}ValidationResults.Clear();");
+
                 var validationRule = _validationRules.FirstOrDefault(x => x.AttributeName == attributeName);
                 if (validationRule != null)
                 {
-                    validationRule.Generate(source, field, attribute);
+                    validationRule.Generate(source, field, propertyName, attribute);
                 }
 
             }

@@ -8,10 +8,11 @@ namespace Generator.ValidationRules
     public interface IValidationRule
     {
         string AttributeName { get; }
-
+        
         void Generate(
             StringBuilder source,
             IFieldSymbol field,
+            string propertyName,
             AttributeData attribute);
     }
 }

@@ -2,7 +2,6 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using System.Text;
-using static System.Net.WebRequestMethods;
 
 namespace Generator
 {
@@ -28,7 +27,6 @@ namespace Generator
                     foreach (var group in groups)
                     {
                         GenerateProperties(productionContext, (INamedTypeSymbol)group.Key, group);
-
                     }
                 }
                 );
@@ -65,6 +63,8 @@ namespace Generator
             source.AppendLine("#nullable enable");
             source.AppendLine("using System.ComponentModel;");
 
+
+
             if (namespaceName != null) //vytvorim radoby namespace
             {
                 source.AppendLine($"namespace {namespaceName}");
@@ -77,14 +77,13 @@ namespace Generator
             source.AppendLine("{");
 
             source.AppendLine("    public event global::System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;");
-           
+
 
             foreach (var filed in fields)
             {
-
                 GenerateProperty(ref source, filed);
             }
-            
+
 
             source.AppendLine("}");
 
@@ -98,7 +97,7 @@ namespace Generator
 
         }
 
-        public static void GenerateProperty( ref StringBuilder source, IFieldSymbol field)
+        public static void GenerateProperty(ref StringBuilder source, IFieldSymbol field)
         {
             if (field.IsStatic)
                 return;
@@ -114,34 +113,42 @@ namespace Generator
             var propertyName =
                 char.ToUpperInvariant(fieldName[0]) + fieldName.Substring(1);
 
+
             var propertyType = field.Type.ToDisplayString(
                 SymbolDisplayFormat.FullyQualifiedFormat
             );
 
-            source.AppendLine($"public {propertyType} {propertyName}");
+            source.AppendLine($"    public {propertyType} {propertyName}");
 
-            source.AppendLine("{");
-            source.AppendLine("     get {");
+            source.AppendLine("     {");
+            source.AppendLine("         get {");
             //getter
-            source.AppendLine($"    return {field.Name};");
-            source.AppendLine("}"); //getter end
-            source.AppendLine("            set{ ");
+            source.AppendLine($"            return {field.Name};");
+            source.AppendLine("         }"); //getter end
+            source.AppendLine("         set{ ");
             //setter
 
-            source.AppendLine($"if({field.Name} != value)");
-            source.AppendLine("{");
+            source.AppendLine($"            if({field.Name} != value)");
+            source.AppendLine("             {");
 
 
 
-            ValidationGenerator.ValidateAttribute(ref source, field); 
+            ValidationGenerator.ValidateAttribute(ref source, field, propertyName);
 
-            source.AppendLine($"{field.Name} = value;");
-            source.AppendLine($"PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName})));");
-            source.AppendLine("}");
+            source.AppendLine($"            {field.Name} = value;");
+
+            source.AppendLine($"            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName})));");
+            source.AppendLine($"            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName}IsValid)));");
+            source.AppendLine($"            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName}ValidationResults)));");
+
+            source.AppendLine("             }");
 
 
-            source.AppendLine("}"); //setterend
-            source.AppendLine("        }");
+            source.AppendLine("         }"); //setterend
+            source.AppendLine("     }");
+
+            source.AppendLine($"public bool {propertyName}IsValid =>\r\n    {propertyName}ValidationResults.All(r => r.IsValid);");
+            source.AppendLine($"public List<global::Attributes.Validation.ValidationResult> {propertyName}ValidationResults {{ get; private set; }} = new List<global::Attributes.Validation.ValidationResult>();");
         }
     }
 }

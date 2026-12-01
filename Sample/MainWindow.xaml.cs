@@ -12,16 +12,20 @@ namespace Sample
 
         [AutoProperty]
         [MaxLength(7)]
-        [NumbersOnly]
         public string _message = "meow";
 
-        [AutoProperty]
-        [MaxLength(7)]
-        public int intMessage = 5;
         public MainWindow()
         {
             InitializeComponent();
             DataContext = this;
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            foreach(var error in MessageValidationResults)
+            {
+                MessageBox.Show(error.ErrorMessage);
+            }
         }
     }
 }

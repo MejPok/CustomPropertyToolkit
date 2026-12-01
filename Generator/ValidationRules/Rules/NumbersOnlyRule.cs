@@ -1,4 +1,5 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using Generator.ValidationRules;
+using Microsoft.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,10 +10,17 @@ namespace Generator.ValidationRules.Rules
     {
         public string AttributeName => "Attributes.NumbersOnlyAttribute";
 
-        public void Generate(StringBuilder source, IFieldSymbol field, AttributeData attribute)
+        public void Generate(StringBuilder source, IFieldSymbol field, string propertyName, AttributeData attribute)
         {
+            source.AppendLine($"string isNumberVal = string.Empty;");
+            source.AppendLine($"isNumberVal += value;");
+            source.AppendLine($"if(!System.Text.RegularExpressions.Regex.IsMatch(isNumberVal, \"^[0-9]*$\"))");
+            source.AppendLine("{");
+            source.AppendLine($"{propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value is not numeric.\"));");
+            source.AppendLine("return;");
+            source.AppendLine("}");
 
-            source.AppendLine($"if(!System.Text.RegularExpressions.Regex.IsMatch(value, \"^[0-9]*$\")) return;");
+
         }
     }
 }
