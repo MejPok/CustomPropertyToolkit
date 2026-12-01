@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Net.Http.Headers;
 using System.Text;
 
-namespace CustomPropertyToolkit.Attributes
+namespace Attributes
 {
     [AttributeUsage(AttributeTargets.Field)]
     public sealed class MaxLengthAttribute : Attribute
@@ -16,4 +16,6 @@ namespace CustomPropertyToolkit.Attributes
         }
 
     }
+
+    
 }

@@ -1,4 +1,4 @@
-﻿using CustomPropertyToolkit.Attributes;
+﻿using Attributes;
 using System.Windows;
 
 namespace Sample
@@ -11,8 +11,13 @@ namespace Sample
     {
 
         [AutoProperty]
-        [MaxLength(4)]
+        [MaxLength(7)]
+        [NumbersOnly]
         public string _message = "meow";
+
+        [AutoProperty]
+        [MaxLength(7)]
+        public int intMessage = 5;
         public MainWindow()
         {
             InitializeComponent();

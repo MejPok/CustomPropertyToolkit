@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace CustomPropertyToolkit.Attributes
+namespace Attributes
 {
     public sealed class NotifyPropertyChangedForAttribute : Attribute
     {
