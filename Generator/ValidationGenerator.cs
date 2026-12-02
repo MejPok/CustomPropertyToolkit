@@ -41,5 +41,20 @@ namespace Generator
 
         }
 
+        public static string GenerateInvalidAllowanceCheck(Microsoft.CodeAnalysis.AttributeData attribute)
+        {
+            if (attribute.ConstructorArguments.Length < 2)
+            {
+                return $"allowSetting = false;";
+            }
+            else
+            {
+                string value = attribute.ConstructorArguments[1].Value?.ToString() ?? "false";
+                value = value.ToLowerInvariant();
+                return $"if(!{value}) allowSetting = false;";
+
+            }
+
+        }
     }
 }

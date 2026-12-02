@@ -19,7 +19,7 @@ namespace Generator.ValidationRules.Rules
             source.AppendLine($"if(maxLengthVal.Length > {attribute.ConstructorArguments[0].Value})");
             source.AppendLine("{");
             source.AppendLine($"{propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value is too long.\"));");
-            source.AppendLine("return;");
+            source.AppendLine(ValidationGenerator.GenerateInvalidAllowanceCheck(attribute));
             source.AppendLine("}");
         }
 

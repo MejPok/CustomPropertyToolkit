@@ -16,8 +16,8 @@ namespace Generator.ValidationRules.Rules
             source.AppendLine($"isNumberVal += value;");
             source.AppendLine($"if(!System.Text.RegularExpressions.Regex.IsMatch(isNumberVal, \"^[0-9]*$\"))");
             source.AppendLine("{");
-            source.AppendLine($"{propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value is not numeric.\"));");
-            source.AppendLine("return;");
+            source.AppendLine($"    {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value is not numeric.\"));");
+            source.AppendLine(ValidationGenerator.GenerateInvalidAllowanceCheck(attribute));
             source.AppendLine("}");
 
 

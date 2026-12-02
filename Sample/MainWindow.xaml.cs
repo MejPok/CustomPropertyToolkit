@@ -11,7 +11,7 @@ namespace Sample
     {
 
         [AutoProperty]
-        [MaxLength(7)]
+        [MaxLength(7, false)]
         public string _message = "meow";
 
         public MainWindow()

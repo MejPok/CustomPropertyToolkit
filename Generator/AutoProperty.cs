@@ -130,11 +130,15 @@ namespace Generator
 
             source.AppendLine($"            if({field.Name} != value)");
             source.AppendLine("             {");
+            source.AppendLine($"bool allowSetting = true;");
+
 
 
 
             ValidationGenerator.ValidateAttribute(ref source, field, propertyName);
 
+
+            source.AppendLine($"if(allowSetting)");
             source.AppendLine($"            {field.Name} = value;");
 
             source.AppendLine($"            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName})));");

@@ -7,14 +7,14 @@ using System.Text;
 namespace Attributes
 {
     [AttributeUsage(AttributeTargets.Field)]
-    public sealed class MaxLengthAttribute : Attribute
+    public sealed class NumbersOnlyAttribute : Attribute, IAttributeInvalidation
     {
-        public double Length { get; }
-        public MaxLengthAttribute(double Length)
+        NumbersOnlyAttribute(bool allowInvalid)
         {
-            this.Length = Length;
+            AllowInvalid = allowInvalid;
         }
 
+        public bool AllowInvalid { get; }
     }
 
     
