@@ -1,4 +1,6 @@
 ﻿using Attributes;
+using Attributes.Types;
+using System.Numerics;
 using System.Windows;
 
 namespace Sample
@@ -11,9 +13,11 @@ namespace Sample
     {
 
         [AutoProperty]
-        [MaxLength(7, false)]
-        public string _message = "meow";
-
+        [MaxLength(7)]
+        [NumbersOnly]
+        [GreaterThan(nameof(MinValue))]
+        public string _message = "3";
+        public int MinValue = 123;
         public MainWindow()
         {
             InitializeComponent();

@@ -1,4 +1,5 @@
-﻿using Generator.ValidationRules;
+﻿using Attributes.Validation;
+using Generator.ValidationRules;
 using Generator.ValidationRules.Rules;
 using Microsoft.CodeAnalysis;
 using System.Text;
@@ -10,7 +11,8 @@ namespace Generator
         private static readonly List<IValidationRule> _validationRules = new List<IValidationRule>()
         {
             new MaxLengthRule(),
-            new NumbersOnlyRule()
+            new NumbersOnlyRule(),
+            new GreaterThanRule()
         };
 
         public static bool ValidateAttribute(ref StringBuilder source, IFieldSymbol field, string propertyName)
@@ -43,18 +45,48 @@ namespace Generator
 
         public static string GenerateInvalidAllowanceCheck(Microsoft.CodeAnalysis.AttributeData attribute)
         {
-            if (attribute.ConstructorArguments.Length < 2)
+            if (!allowsInvalid(attribute))
             {
-                return $"allowSetting = false;";
+                return "allowSetting = false;";
             }
             else
             {
-                string value = attribute.ConstructorArguments[1].Value?.ToString() ?? "false";
-                value = value.ToLowerInvariant();
-                return $"if(!{value}) allowSetting = false;";
-
+                return "//allows invalid values";
             }
 
+
         }
+
+        static bool allowsInvalid(AttributeData attribute)
+        {
+            // whether developer explicitly overrode the behvaiour of attribute
+            var explicitBehavior = attribute.NamedArguments.FirstOrDefault(x => x.Key == "Behaviour");
+
+            if (explicitBehavior.Value.Value is not null)
+            {
+                return Convert.ToInt32((string)explicitBehavior.Value.Value)
+                    == (int)(Attributes.Validation.ValidationBehavior.AllowInvalid);
+                //compares the values of the enums, if its invalid retyped then send true
+            }
+
+            //check the default values
+
+            var metadata = attribute.AttributeClass?
+        .GetAttributes()
+        .FirstOrDefault(x =>
+            x.AttributeClass?.Name == "DefaultValidationBehaviorAttribute");
+
+
+            if (metadata is null)
+                return true; // if nothing found then allow invalids
+
+            var defaultBehavior = metadata.ConstructorArguments[0].Value;
+
+            return Convert.ToInt32(defaultBehavior)
+                == (int)ValidationBehavior.AllowInvalid; //if its invalid send true
+
+        }
+
+
     }
 }

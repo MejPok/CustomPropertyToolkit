@@ -12,7 +12,7 @@ namespace Generator
         {
             var fieldsByClass = context.SyntaxProvider //najde podle classy
                     .ForAttributeWithMetadataName(
-                        "Attributes.AutoProperty",
+                        "Attributes.Types.AutoProperty",
                         (node, _) => node is VariableDeclaratorSyntax,
                         (syntaxContext, _) => syntaxContext.TargetSymbol as IFieldSymbol)
                     .Where(field => field is not null)
