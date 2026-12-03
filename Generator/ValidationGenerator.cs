@@ -28,7 +28,6 @@ namespace Generator
                     continue;
                 }
 
-                source.AppendLine($"            {propertyName}ValidationResults.Clear();");
 
                 var validationRule = _validationRules.FirstOrDefault(x => x.AttributeName == attributeName);
                 if (validationRule != null)

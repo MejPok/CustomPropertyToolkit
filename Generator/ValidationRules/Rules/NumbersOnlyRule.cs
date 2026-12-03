@@ -19,7 +19,18 @@ namespace Generator.ValidationRules.Rules
             source.AppendLine("{");
             source.AppendLine($"    {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value is not numeric.\"));");
             source.AppendLine("     " + ValidationGenerator.GenerateInvalidAllowanceCheck(attribute));
+            source.AppendLine("} else {");
+
+            source.AppendLine("     if(!(int.TryParse(isNumberVal, out int result))){");
+            source.AppendLine($"        {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value cannot be parsed as an integer.\"));");
+            source.AppendLine("         " + ValidationGenerator.GenerateInvalidAllowanceCheck(attribute));
+
+            source.AppendLine("     }");
+
+
             source.AppendLine("}");
+
+
 
 
         }
