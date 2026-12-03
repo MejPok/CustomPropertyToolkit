@@ -12,7 +12,7 @@ namespace Generator
         {
             new MaxLengthRule(),
             new NumbersOnlyRule(),
-            new GreaterThanRule()
+            new CompareToRule()
         };
 
         public static bool ValidateAttribute(ref StringBuilder source, IFieldSymbol field, string propertyName)
