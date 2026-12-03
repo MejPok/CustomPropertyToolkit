@@ -15,7 +15,7 @@ namespace Sample
         [AutoProperty]
         [MaxLength(7)]
         [NumbersOnly]
-        [CompareTo(nameof(MinValue), ComparatorEnum.GreaterThan)]
+        [CompareTo(nameof(MinValue), ComparatorEnum.GreaterThanOrEqualTo)]
         public string _message = "3";
         public int MinValue = 123;
         public MainWindow()

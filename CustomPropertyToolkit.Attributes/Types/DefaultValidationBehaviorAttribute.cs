@@ -6,7 +6,7 @@ using System.Text;
 namespace Attributes.Types
 {
     [AttributeUsage(AttributeTargets.Class)]
-    internal class DefaultValidationBehaviorAttribute : Attribute
+    public class DefaultValidationBehaviorAttribute : Attribute
     {
         public ValidationBehavior Behavior { get; }
 

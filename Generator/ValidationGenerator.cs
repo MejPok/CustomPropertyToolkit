@@ -60,12 +60,12 @@ namespace Generator
         static bool allowsInvalid(AttributeData attribute)
         {
             // whether developer explicitly overrode the behvaiour of attribute
-            var explicitBehavior = attribute.NamedArguments.FirstOrDefault(x => x.Key == "Behaviour");
+            var explicitBehavior = attribute.NamedArguments.FirstOrDefault(x => x.Key == "Behavior");
 
             if (explicitBehavior.Value.Value is not null)
             {
-                return Convert.ToInt32((string)explicitBehavior.Value.Value)
-                    == (int)(Attributes.Validation.ValidationBehavior.AllowInvalid);
+                return Convert.ToInt32(explicitBehavior.Value.Value)
+    == (int)ValidationBehavior.AllowInvalid;
                 //compares the values of the enums, if its invalid retyped then send true
             }
 

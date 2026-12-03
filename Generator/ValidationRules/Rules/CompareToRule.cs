@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Generator.ValidationRules.Rules
 {
-    internal class CompareToRule : IValidationRule
+    public class CompareToRule : IValidationRule
     {
         public string AttributeName => "Attributes.Types.CompareToAttribute";
         public string RuleName { get; } = "Compare To Rule";
@@ -31,7 +31,7 @@ namespace Generator.ValidationRules.Rules
             source.AppendLine("if(int.TryParse(value, out int parsedValue)) {");
             source.AppendLine($"    if(!(parsedValue {comparisonOperator} {otherProperty}))");
             source.AppendLine("     {");
-            source.AppendLine($"        {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value must be greater than {otherProperty}.\"));");
+            source.AppendLine($"        {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value must be {comparisonOperator} than {otherProperty}.\"));");
             source.AppendLine("         " +ValidationGenerator.GenerateInvalidAllowanceCheck(attribute));
             source.AppendLine("     }");
             source.AppendLine("} else {");
