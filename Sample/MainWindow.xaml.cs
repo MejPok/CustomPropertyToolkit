@@ -1,5 +1,7 @@
 ﻿using Attributes;
 using Attributes.Types;
+using Attributes.Validation;
+using System.ComponentModel;
 using System.Numerics;
 using System.Windows;
 
@@ -11,6 +13,7 @@ namespace Sample
     /// 
     public partial class MainWindow : Window
     {
+    
 
         [AutoProperty]
         [MaxLength(7)]

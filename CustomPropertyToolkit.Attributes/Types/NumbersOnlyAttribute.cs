@@ -7,10 +7,13 @@ using System.Text;
 
 namespace Attributes.Types
 {
+    /// <summary>
+    /// This attribute is used to mark a FIELD for numeric-only validation.
+    /// </summary>
     [DefaultValidationBehavior(ValidationBehavior.Strict)]
 
     [AttributeUsage(AttributeTargets.Field)]
-    public sealed class NumbersOnlyAttribute : Attribute
+    public sealed class NumbersOnlyAttribute : ValidationAttribute
     {
         
     }

@@ -6,6 +6,9 @@ using System.Text;
 
 namespace Generator.ValidationRules.Rules
 {
+    /// <summary>
+    /// Represents a validation rule for ensuring a field contains only numeric values.
+    /// </summary>
     internal class NumbersOnlyRule : IValidationRule
     {
         public string AttributeName => "Attributes.Types.NumbersOnlyAttribute";

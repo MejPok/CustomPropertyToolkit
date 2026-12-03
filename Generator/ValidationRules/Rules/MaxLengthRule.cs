@@ -3,6 +3,9 @@ using System.Text;
 
 namespace Generator.ValidationRules.Rules
 {
+    /// <summary>
+    /// Represents a validation rule for maximum length of a field.
+    /// </summary>
     internal class MaxLengthRule : IValidationRule
     {
         public string AttributeName => "Attributes.Types.MaxLengthAttribute";

@@ -6,6 +6,9 @@ using System.Text;
 
 namespace Generator
 {
+    /// <summary>
+    /// Validation generator class that processes fields with validation attributes and generates corresponding validation code based on defined rules. Includes helpful methods for determining validation behavior and generating unique property names.
+    /// </summary>
     public class ValidationGenerator
     {
         private static readonly List<IValidationRule> _validationRules = new List<IValidationRule>()
@@ -84,6 +87,35 @@ namespace Generator
             return Convert.ToInt32(defaultBehavior)
                 == (int)ValidationBehavior.AllowInvalid; //if its invalid send true
 
+        }
+
+        public static string CreateUnusedValidPropertyName(string fieldName, INamedTypeSymbol type)
+        {
+
+
+            if (fieldName.StartsWith("_", StringComparison.Ordinal))
+                fieldName = fieldName.Substring(1); //odmazu _
+
+            
+
+            var propertyName =
+                char.ToUpperInvariant(fieldName[0]) + fieldName.Substring(1);
+
+            bool invalidPropName = false;
+
+            if (type.GetMembers($"{propertyName}").Any() || type.GetMembers($"{propertyName}IsValid").Any() || type.GetMembers($"{propertyName}ValidationResults").Any())
+            {
+                invalidPropName = true;
+            }
+
+            if (invalidPropName)
+            {
+                throw new Exception($"Property name '{propertyName}' is already in use by the class '{type.Name}'. Please choose a different field name in '{type.Name}'.");
+            }
+            else
+            {
+                return propertyName;
+            }
         }
 
 

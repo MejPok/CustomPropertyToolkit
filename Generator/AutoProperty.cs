@@ -5,6 +5,9 @@ using System.Text;
 
 namespace Generator
 {
+    /// <summary>
+    /// Represents an auto-property generator. Entrance of the generator that processes fields marked with the AutoProperty attribute and generates corresponding properties with validation support.
+    /// </summary>
     [Generator]
     public class AutoProperty : IIncrementalGenerator
     {
@@ -88,7 +91,7 @@ namespace Generator
 
             foreach (var filed in fields)
             {
-                GenerateProperty(ref source, filed);
+                GenerateProperty(ref source, filed, type);
             }
 
 
@@ -104,21 +107,16 @@ namespace Generator
 
         }
 
-        public static void GenerateProperty(ref StringBuilder source, IFieldSymbol field)
+        public static void GenerateProperty(ref StringBuilder source, IFieldSymbol field, INamedTypeSymbol type)
         {
             if (field.IsStatic)
                 return;
             //nechci statickej field
-            var fieldName = field.Name; //getnu name ty property
 
-            if (fieldName.StartsWith("_", StringComparison.Ordinal))
-                fieldName = fieldName.Substring(1); //odmazu _
-
-            if (fieldName.Length == 0) //jestli nema meno
+            if (field.Name.Length == 0) //jestli nema meno
                 return;
 
-            var propertyName =
-                char.ToUpperInvariant(fieldName[0]) + fieldName.Substring(1);
+            var propertyName = ValidationGenerator.CreateUnusedValidPropertyName(field.Name, type);
 
 
             var propertyType = field.Type.ToDisplayString(

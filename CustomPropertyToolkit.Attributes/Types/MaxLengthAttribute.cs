@@ -7,10 +7,13 @@ using System.Text;
 
 namespace Attributes.Types
 {
+    /// <summary>
+    /// Represents an attribute that defines the maximum length for a field.
+    /// </summary>
     [DefaultValidationBehavior(ValidationBehavior.Strict)]
 
     [AttributeUsage(AttributeTargets.Field)]
-    public sealed class MaxLengthAttribute : Attribute
+    public sealed class MaxLengthAttribute : ValidationAttribute
     {
         public double Length { get; }
 

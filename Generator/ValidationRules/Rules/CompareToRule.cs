@@ -6,7 +6,10 @@ using System.Text;
 
 namespace Generator.ValidationRules.Rules
 {
-    public class CompareToRule : IValidationRule
+    /// <summary>
+    /// Represents a validation rule for comparing field values.
+    /// </summary>
+    internal class CompareToRule : IValidationRule
     {
         public string AttributeName => "Attributes.Types.CompareToAttribute";
         public string RuleName { get; } = "Compare To Rule";

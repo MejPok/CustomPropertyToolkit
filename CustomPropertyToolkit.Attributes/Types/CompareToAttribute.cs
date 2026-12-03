@@ -5,9 +5,12 @@ using System.Text;
 
 namespace Attributes.Types
 {
+    /// <summary>
+    /// This attribute is used to mark a FIELD for comparison validation.
+    /// </summary>
     [DefaultValidationBehavior(ValidationBehavior.AllowInvalid)]
     [AttributeUsage(AttributeTargets.Field)]
-    public sealed class CompareToAttribute : Attribute
+    public sealed class CompareToAttribute : ValidationAttribute
     {
         public string OtherProperty { get; }
         public ComparatorEnum Comparator { get; }
