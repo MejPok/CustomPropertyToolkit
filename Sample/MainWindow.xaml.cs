@@ -16,7 +16,7 @@ namespace Sample
     
 
         [AutoProperty]
-        [MaxLength(7)]
+        [PhoneNumber]
         public string _message = "ass";
 
         [AutoProperty]

@@ -15,7 +15,9 @@ namespace Generator
         {
             new MaxLengthRule(),
             new NumbersOnlyRule(),
-            new CompareToRule()
+            new CompareToRule(),
+            new EmailRule(),
+            new PhoneNumberRule()
         };
 
         public static bool ValidateAttribute(ref StringBuilder source, IFieldSymbol field, string propertyName)
