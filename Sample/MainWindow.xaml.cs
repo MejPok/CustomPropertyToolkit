@@ -16,7 +16,7 @@ namespace Sample
     
 
         [AutoProperty]
-        [PhoneNumber]
+        [ValueRange(nameof(MinValue), "1")]
         public string _message = "ass";
 
         [AutoProperty]
@@ -24,6 +24,8 @@ namespace Sample
         [CompareTo(nameof(MinValue), ComparatorEnum.LessThan)]
         public string intMessage = "0";
         public int MinValue = 123;
+        public int MaxValue = 133;
+
         public MainWindow()
         {
             InitializeComponent();

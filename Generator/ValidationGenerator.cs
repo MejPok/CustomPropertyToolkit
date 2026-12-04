@@ -17,7 +17,8 @@ namespace Generator
             new NumbersOnlyRule(),
             new CompareToRule(),
             new EmailRule(),
-            new PhoneNumberRule()
+            new PhoneNumberRule(),
+            new ValueRangeRule()
         };
 
         public static bool ValidateAttribute(ref StringBuilder source, IFieldSymbol field, string propertyName)
