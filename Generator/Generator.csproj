@@ -17,7 +17,7 @@
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<RepositoryUrl>https://github.com/MejPok/CustomPropertyToolkit</RepositoryUrl>
 		<IncludeBuildOutput>false</IncludeBuildOutput>
-		<SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+		<SuppressDependenciesWhenPacking>false</SuppressDependenciesWhenPacking>
 		<NoPackageAnalysis>true</NoPackageAnalysis>
 	</PropertyGroup>
 
@@ -39,17 +39,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\CustomPropertyToolkit.Attributes\Attributes.csproj" />
+		<PackageReference Include="CustomPropertyToolkit.Attributes"
+						  Version="1.0.0" />
 	</ItemGroup>
-
-	<Target Name="PackAttributesAssembly" BeforeTargets="Pack">
-		<MSBuild Projects="..\CustomPropertyToolkit.Attributes\Attributes.csproj"
-				 Targets="Build"
-				 Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0" />
-		<ItemGroup>
-			<None Include="..\CustomPropertyToolkit.Attributes\bin\$(Configuration)\netstandard2.0\CustomPropertyToolkit.Attributes.dll"
-				  Pack="true"
-				  PackagePath="lib/netstandard2.0/" />
-		</ItemGroup>
-	</Target>
 </Project>
