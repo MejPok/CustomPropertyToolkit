@@ -13,7 +13,7 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0" Margin="0,50,0,0" >
-            <Label>STRING input, max length 10, EMAIL</Label>
+            <Label>STRING input, max length 20, EMAIL</Label>
             <TextBox Width="250" Background="AliceBlue" Height="50" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
             <TextBlock Width="250" Background="AntiqueWhite" Height="50"  Text="{Binding Message}" Grid.Column="1"/>
 
