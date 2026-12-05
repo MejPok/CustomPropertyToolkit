@@ -11,25 +11,29 @@ namespace Sample
     /// Interaction logic for MainWindow.xaml
     /// </summary>
     /// 
-    public partial class MainWindow : Window
+    public partial class MainWindow : Window //class must be partial for the source generator to work
     {
-    
+        //Implementing INotifyPropertyChanged is not necessary, the source generator will automatically implement it for you, if u do, then it isnt a problem aswell.
 
         [AutoProperty]
-        [ValueRange(nameof(MinValue), "1")]
-        public string _message = "ass";
+        [MaxLength(20, Behavior = ValidationBehavior.AllowInvalid)] // sets the maximum length of the property to 20 characters,
+        // and allows the user to enter more than 20 characters, but will show a validation error(Behavior = ValidationBehavior.AllowInvalid or ValidationBehavior.Strict)
+        [Email] //automatically checks for email regex pattern
+        public string _message = "email@example";
 
         [AutoProperty]
-        [NumbersOnly]
-        [CompareTo(nameof(MinValue), ComparatorEnum.LessThan)]
+        [NumbersOnly] //only allows numbers to be entered into the property
+        [CompareTo(nameof(MaxValue), ComparatorEnum.LessThan)] //compares the value of the property to the value of MaxValue
+
         public string intMessage = "0";
-        public int MinValue = 123;
-        public int MaxValue = 133;
+        public int MaxValue = 123;
 
         public MainWindow()
         {
             InitializeComponent();
             DataContext = this;
+            _message = "email@example.com";
+            intMessage = "150";
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)

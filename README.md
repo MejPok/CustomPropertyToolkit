@@ -1,1 +1,97 @@
 # CustomPropertyToolkit
+
+CustomPropertyToolkit is a Roslyn source generator that turns annotated fields into observable properties and adds validation code at compile time. The goal is to keep model code focused on its data while still making property changes and validation state available to a UI.
+
+The repository includes the generator, its attribute definitions, a small WPF sample, and xUnit tests. The sample is useful for seeing the generated members in a UI scenario; the package itself is intended for use from C# projects that support Roslyn source generators.
+
+## Install
+
+Once the package is published, install it with:
+
+```sh
+dotnet add package CustomPropertyToolkit
+```
+
+During development, you can build and pack the generator project from the repository root:
+
+```sh
+dotnet pack ./Generator/Generator.csproj --configuration Release
+```
+
+The `.nupkg` is produced under `Generator/bin/Release`. To try it locally before publishing, add that package to a test project using a local NuGet source.
+
+## Basic usage
+
+Mark a field with `[AutoProperty]`. The generator creates a public property whose name is derived from the field name (`_name` becomes `Name`). The containing type must be declared `partial` so the generated members can be added to it.
+
+```csharp
+using Attributes.Types;
+
+namespace MyApp;
+
+public partial class Person
+{
+    [AutoProperty]
+    private string _name = "Ada";
+}
+```
+
+The generated property exposes the backing field and raises `PropertyChanged` when its value changes. The generated partial class implements `INotifyPropertyChanged` and declares the event if the original type does not already implement the interface.
+
+## Validation
+
+Validation attributes are placed on the same field as `[AutoProperty]`. The generator creates a `{Property}ValidationResults` collection and a `{Property}IsValid` property. When a new value is assigned, it clears the previous results, runs the configured rules, and raises change notifications for the property and its validity state.
+
+```csharp
+using Attributes.Types;
+
+public partial class Person
+{
+    [AutoProperty]
+    [MaxLength(40)]
+    private string _name = "Ada";
+}
+```
+
+Available validation attributes are:
+
+| Attribute | Purpose |
+| --- | --- |
+| `MaxLength(length)` | Checks a value against a maximum length. |
+| `NumbersOnly` | Checks that a value contains only numeric characters. |
+| `Email` | Checks an email address. |
+| `PhoneNumber` | Checks a phone number. |
+| `ValueRange(min, max)` | Checks a numeric value against a range; it also has a constructor that accepts property names. |
+| `CompareTo(propertyName, comparator)` | Compares a value with another property using `ComparatorEnum`. |
+
+`MaxLength` and `NumbersOnly` default to strict behavior: an invalid value is not assigned. The other validation attributes default to allowing the value while reporting invalid results. The validation behavior can be configured on an attribute with its `Behavior` named argument or set as a default on a class with `DefaultValidationBehavior`.
+
+## Current constraints
+
+- Types receiving generated members must be `partial` classes.
+- The generator currently skips static fields.
+- Generated properties are public and use the field type.
+- Validation runs in the generated property setter, so assigning the backing field directly bypasses it.
+- This project is under active development; package APIs and behavior may change before a stable release.
+
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| `Generator/` | Roslyn incremental source generator and validation code generation. |
+| `CustomPropertyToolkit.Attributes/` | Attributes and validation result types used by consumer code. |
+| `Sample/` | WPF example application. |
+| `Testing/` | xUnit tests for generator output and validation rules. |
+
+## Building and tests
+
+Build the solution and run the test project from the repository root:
+
+```sh
+dotnet build ./CustomPropertyToolkit.slnx --configuration Release
+dotnet test ./Testing/Testing.csproj --configuration Release
+```
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE.txt](LICENSE.txt).
