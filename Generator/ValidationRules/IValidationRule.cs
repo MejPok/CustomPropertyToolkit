@@ -11,8 +11,6 @@ namespace Generator.ValidationRules
     /// </summary>
     public interface IValidationRule<T>
     {
-        public string RuleName { get; }
-
         public ValidationResult Validate(T value);
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Attributes;
 using Attributes.Types;
 using Attributes.Validation;
+using Generator.ValidationRules.Rules;
 using System.ComponentModel;
 using System.Numerics;
 using System.Windows;
@@ -34,6 +35,8 @@ namespace Sample
             DataContext = this;
             _message = "email@example.com";
             intMessage = "150";
+
+            var rule = new MaxLengthRule<string>(20).Validate(_message);
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)

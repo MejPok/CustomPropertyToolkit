@@ -1,37 +1,45 @@
 ﻿using Attributes.Types;
 using Attributes.Validation;
-using Generator.ValidationRules;
+using System;
 
-public class CompareToRule<T> : IValidationRule<T>
-    where T : IComparable<T>
+namespace Generator.ValidationRules.Rules
 {
-    private readonly Func<T> _otherValue;
-    private readonly ComparatorEnum _comparator;
 
-    public CompareToRule(
-        Func<T> otherValue,
-        ComparatorEnum comparator)
+    public class CompareToRule<T> : IValidationRule<T>, IValidationAttributeFind
+         where T : IComparable<T>
     {
-        _otherValue = otherValue;
-        _comparator = comparator;
-    }
+        public string RuleName => "Compare To Rule";
+        public string AttributeName => "Attributes.Types.CompareToAttribute";
 
-    public ValidationResult Validate(T value)
-    {
-        int comparison = value.CompareTo(_otherValue());
+        private readonly Func<T> _otherValue;
+        private readonly ComparatorEnum _comparator;
 
-        bool isValid = _comparator switch
+        public CompareToRule(
+            Func<T> otherValue,
+            ComparatorEnum comparator)
         {
-            ComparatorEnum.GreaterThan => comparison > 0,
-            ComparatorEnum.GreaterThanOrEqualTo => comparison >= 0,
-            ComparatorEnum.LessThan => comparison < 0,
-            ComparatorEnum.LessThanOrEqualTo => comparison <= 0,
-            ComparatorEnum.EqualTo => comparison == 0,
-            _ => throw new ArgumentOutOfRangeException()
-        };
+            _otherValue = otherValue;
+            _comparator = comparator;
+        }
 
-        return isValid
-            ? ValidationResult.Success()
-            : ValidationResult.Failure("Comparison validation failed.");
+
+        public ValidationResult Validate(T value)
+        {
+            int comparison = value.CompareTo(_otherValue());
+
+            bool isValid = _comparator switch
+            {
+                ComparatorEnum.GreaterThan => comparison > 0,
+                ComparatorEnum.GreaterThanOrEqualTo => comparison >= 0,
+                ComparatorEnum.LessThan => comparison < 0,
+                ComparatorEnum.LessThanOrEqualTo => comparison <= 0,
+                ComparatorEnum.EqualTo => comparison == 0,
+                _ => throw new ArgumentOutOfRangeException()
+            };
+
+            return isValid
+                ? ValidationResult.Success()
+                : ValidationResult.Failure("Comparison validation failed.");
+        }
     }
 }

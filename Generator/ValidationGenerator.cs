@@ -3,6 +3,7 @@ using Generator.ValidationRules;
 using Generator.ValidationRules.Rules;
 using Microsoft.CodeAnalysis;
 using System.Text;
+using System;
 
 namespace Generator
 {
@@ -11,14 +12,9 @@ namespace Generator
     /// </summary>
     public class ValidationGenerator
     {
-        private static readonly List<IValidationRule> _validationRules = new List<IValidationRule>()
+        private static readonly List<IValidationAttributeFind> _validationRules = new List<IValidationAttributeFind>()
         {
-            new MaxLengthRule(),
-            new NumbersOnlyRule(),
-            new CompareToRule(),
-            new EmailRule(),
-            new PhoneNumberRule(),
-            new ValueRangeRule()
+                new MaxLengthRule(0)
         };
 
         public static bool ValidateAttribute(ref StringBuilder source, IFieldSymbol field, string propertyName)
@@ -36,9 +32,11 @@ namespace Generator
 
 
                 var validationRule = _validationRules.FirstOrDefault(x => x.AttributeName == attributeName);
-                if (validationRule != null)
+                if (validationRule != null && validationRule is IValidationRule<T> rule)
                 {
-                    validationRule.Generate(source, field, propertyName, attribute);
+                    source.AppendLine($"            //{rule.RuleName}");
+                    source.AppendLine($"            //{validationRule.RuleName}");
+
                 }
 
             }
