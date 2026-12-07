@@ -1,10 +1,11 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using Attributes.Validation;
+using Microsoft.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Text;
 namespace Generator.ValidationRules.Rules
 {
-    public class EmailRule : IValidationRule
+    public class EmailRule : IValidationRule<string>
     {
         public string AttributeName => "Attributes.Types.EmailAttribute";
 
@@ -28,6 +29,11 @@ namespace Generator.ValidationRules.Rules
             source.AppendLine("     " + ValidationGenerator.GenerateInvalidAllowanceCheck(attribute));
 
             source.AppendLine("}");
+        }
+
+        public ValidationResult Validate(string value)
+        {
+            throw new NotImplementedException();
         }
     }
 }

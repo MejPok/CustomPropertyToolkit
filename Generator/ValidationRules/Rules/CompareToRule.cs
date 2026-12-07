@@ -1,49 +1,37 @@
 ﻿using Attributes.Types;
 using Attributes.Validation;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Generator.ValidationRules;
 
-namespace Generator.ValidationRules.Rules
+public class CompareToRule<T> : IValidationRule<T>
+    where T : IComparable<T>
 {
-    /// <summary>
-    /// Represents a validation rule for comparing field values.
-    /// </summary>
-    internal class CompareToRule : IValidationRule
+    private readonly Func<T> _otherValue;
+    private readonly ComparatorEnum _comparator;
+
+    public CompareToRule(
+        Func<T> otherValue,
+        ComparatorEnum comparator)
     {
-        public string AttributeName => "Attributes.Types.CompareToAttribute";
-        public string RuleName { get; } = "Compare To Rule";
+        _otherValue = otherValue;
+        _comparator = comparator;
+    }
 
-        public void Generate(StringBuilder source, Microsoft.CodeAnalysis.IFieldSymbol field, string propertyName, Microsoft.CodeAnalysis.AttributeData attribute)
+    public ValidationResult Validate(T value)
+    {
+        int comparison = value.CompareTo(_otherValue());
+
+        bool isValid = _comparator switch
         {
-            source.AppendLine($"                  //{RuleName}");
+            ComparatorEnum.GreaterThan => comparison > 0,
+            ComparatorEnum.GreaterThanOrEqualTo => comparison >= 0,
+            ComparatorEnum.LessThan => comparison < 0,
+            ComparatorEnum.LessThanOrEqualTo => comparison <= 0,
+            ComparatorEnum.EqualTo => comparison == 0,
+            _ => throw new ArgumentOutOfRangeException()
+        };
 
-            var otherProperty = attribute.ConstructorArguments[0].Value.ToString();
-            var comparator = attribute.ConstructorArguments[1].Value;
-            
-            string comparisonOperator = Convert.ToInt32(comparator) switch
-            {
-                (int)ComparatorEnum.GreaterThan => ">",
-                (int)ComparatorEnum.GreaterThanOrEqualTo => ">=",
-                (int)ComparatorEnum.LessThan => "<",
-                (int)ComparatorEnum.LessThanOrEqualTo => "<=",
-                (int)ComparatorEnum.EqualTo => "==",
-                _ => throw new NotImplementedException($"Comparator '{comparator}' is not implemented.")
-            };
-
-            source.AppendLine("if(int.TryParse(value, out int parsedValue)) {");
-            source.AppendLine($"    if(!(parsedValue {comparisonOperator} {otherProperty}))");
-            source.AppendLine("     {");
-            source.AppendLine($"        {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value must be {comparisonOperator} than {otherProperty}.\"));");
-            source.AppendLine("         " +ValidationGenerator.GenerateInvalidAllowanceCheck(attribute));
-            source.AppendLine("     }");
-            source.AppendLine("} else {");
-            source.AppendLine($"    {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value is not a number\"));");
-            source.AppendLine("     " + ValidationGenerator.GenerateInvalidAllowanceCheck(attribute));
-            source.AppendLine("}");
-
-
-        }
-
+        return isValid
+            ? ValidationResult.Success()
+            : ValidationResult.Failure("Comparison validation failed.");
     }
 }
