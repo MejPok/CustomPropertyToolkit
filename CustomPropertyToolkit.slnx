@@ -3,4 +3,5 @@
   <Project Path="Generator/Generator.csproj" />
   <Project Path="Sample/Sample.csproj" />
   <Project Path="Testing/Testing.csproj" />
+  <Project Path="Validation.Core/Validation.Core.csproj" Id="bc2643cf-33b9-4759-82b0-5ac5f63afc0a" />
 </Solution>

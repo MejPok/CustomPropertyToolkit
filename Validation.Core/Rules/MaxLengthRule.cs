@@ -2,7 +2,7 @@
 using Generator.ValidationRules;
 using System.Text;
 
-namespace Generator.ValidationRules.Rules
+namespace Validation.Core.Rules
 {
     /// <summary>
     /// Represents a validation rule for maximum length of a field.

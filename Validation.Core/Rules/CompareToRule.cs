@@ -1,8 +1,6 @@
-﻿using Attributes.Types;
-using Attributes.Validation;
-using System;
+﻿using System;
 
-namespace Generator.ValidationRules.Rules
+namespace Validation.Core.Rules
 {
 
     public class CompareToRule<T> : IValidationRule<T>, IValidationAttributeFind

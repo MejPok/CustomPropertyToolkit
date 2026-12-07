@@ -2,7 +2,7 @@
 using System;
 using System.Text;
 
-namespace Generator.ValidationRules.Rules
+namespace Validation.Core.Rules
 {
     public class ValueRangeRule : IValidationRule
     {

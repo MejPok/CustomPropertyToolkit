@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Text;
-namespace Generator.ValidationRules.Rules
+namespace Validation.Core.Rules
 {
     public class EmailRule : IValidationRule<string>
     {
