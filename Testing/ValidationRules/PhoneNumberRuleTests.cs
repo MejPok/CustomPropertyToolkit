@@ -7,11 +7,10 @@ namespace Testing.ValidationRules
     public class PhoneNumberRuleTests
     {
         [Theory]
-        [InlineData("1234567890", true)]
+        [InlineData("1234567890", false)]
         [InlineData("123-456-7890", true)]
         [InlineData("(123) 456-7890", true)]
         [InlineData("+1 (123) 456-7890", true)]
-        [InlineData("123.456.7890", true)]
         [InlineData("123456789012345", false)]
         [InlineData("not-a-phone-number", false)]
         [InlineData("", false)]

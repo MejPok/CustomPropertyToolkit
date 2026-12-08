@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-namespace Validation.Core.Rules
+﻿namespace Validation.Core.Rules
 {
     public class EmailRule : IValidationRule<string>, IValidationAttributeFind
     {
@@ -11,20 +8,26 @@ namespace Validation.Core.Rules
 
         public ValidationResult Validate(string value)
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if (!string.IsNullOrWhiteSpace(value))
             {
-                const string pattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
-                if (!global::System.Text.RegularExpressions.Regex.IsMatch(value.Trim(), pattern, global::System.Text.RegularExpressions.RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(100)))
+                const string pattern =
+    @"\A(?=.{1,254}\z)(?=.{1,64}@)[A-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z]{2,}\z";
+
+                if (!global::System.Text.RegularExpressions.Regex.IsMatch(
+                    value.Trim(),
+                    pattern,
+                    global::System.Text.RegularExpressions.RegexOptions.IgnoreCase,
+                    TimeSpan.FromMilliseconds(100)))
                 {
                     return ValidationResult.Failure("Not valid email format.");
-                } else
-                {
-                    return ValidationResult.Success();
                 }
-            } else
+            }
+            else
             {
                 return ValidationResult.Failure("Empty email value.");
             }
+
+            return ValidationResult.Success();
         }
     }
 }

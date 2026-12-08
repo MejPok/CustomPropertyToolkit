@@ -8,10 +8,19 @@ namespace Testing.ValidationRules
     {
         [Theory]
         [InlineData("heh@heh.com", true)]
-        [InlineData("not-an-email", false)]
         [InlineData("test-user@domain.com", true)]
+        [InlineData("john.doe@gmail.com", true)]
+        [InlineData("user123@example.co.uk", true)]
+
+        [InlineData("not-an-email", false)]
         [InlineData("test-", false)]
         [InlineData("", false)]
+        [InlineData("john@@gmail.com", false)]
+        [InlineData("john..doe@gmail.com", false)]
+        [InlineData(".john@gmail.com", false)]
+        [InlineData("john@gmail", false)]
+        [InlineData("john@-domain.com", false)]
+        [InlineData("john@domain..com", false)]
         [InlineData("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", false)]
 
         public void Email_RuleValidation(string value, bool expected)

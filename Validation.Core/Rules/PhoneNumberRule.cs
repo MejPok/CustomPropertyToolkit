@@ -13,8 +13,9 @@ namespace Validation.Core.Rules
 
         public ValidationResult Validate(string value)
         {
-            Regex validatePhoneNumberRegex = new Regex(@"^\+?[\d\s()-]{7,20}$");
-            if(!validatePhoneNumberRegex.IsMatch(value))
+            Regex validatePhoneNumberRegex = new Regex(
+    @"^\+?(?:\d{1,3}[ -])?(?:\(\d{2,4}\)|\d{2,4})[ -]\d{2,4}[ -]\d{2,4}$");
+            if (!validatePhoneNumberRegex.IsMatch(value))
             {
                 return ValidationResult.Failure("Not a valid phone number.");
             }
