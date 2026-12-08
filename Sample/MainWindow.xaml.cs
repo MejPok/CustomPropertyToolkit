@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Numerics;
 using System.Windows;
 using Validation.Core;
+using Attributes.Types;
 
 namespace Sample
 {
@@ -15,6 +16,9 @@ namespace Sample
     {
         //Implementing INotifyPropertyChanged is not necessary, the source generator will automatically implement it for you, if u do, then it isnt a problem aswell.
 
+        [AutoProperty]
+        [PhoneNumber]
+        public string message = "hey";
         public string intMessage = "0";
         public int MaxValue = 123;
 

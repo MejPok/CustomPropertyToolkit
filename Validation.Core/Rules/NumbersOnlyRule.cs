@@ -7,7 +7,7 @@ namespace Validation.Core.Rules
     /// <summary>
     /// Represents a validation rule for ensuring a string field contains only numeric values.
     /// </summary>
-    internal class NumbersOnlyRule : IValidationRule<string>, IValidationAttributeFind
+    public class NumbersOnlyRule : IValidationRule<string>, IValidationAttributeFind
     {
         public string AttributeName => "Attributes.Types.NumbersOnlyAttribute";
         public string RuleName { get; } = "Numbers Only Rule";

@@ -12,11 +12,6 @@ namespace Generator
     /// </summary>
     public class ValidationGenerator
     {
-        private static readonly List<IValidationAttributeFind> _validationRules = new List<IValidationAttributeFind>()
-        {
-                new MaxLengthRule(0)
-        };
-
         public static bool ValidateAttribute(ref StringBuilder source, IFieldSymbol field, string propertyName)
         {
 
@@ -30,13 +25,37 @@ namespace Generator
                     continue;
                 }
 
+                var ruleAttribute = attribute.AttributeClass?
+                .GetAttributes()
+                .FirstOrDefault(x =>
+                    x.AttributeClass?.Name == "UseRuleAttribute");
 
-                var validationRule = _validationRules.FirstOrDefault(x => x.AttributeName == attributeName);
-                if (validationRule != null)
+                if (ruleAttribute != null)
                 {
-                    source.AppendLine($"            //{validationRule.RuleName}");
-                    source.AppendLine($"            ");
+                    var ruleType = ruleAttribute.ConstructorArguments[0].Value
+                        as INamedTypeSymbol;
 
+                    if (ruleType != null)
+                    {
+                        string constructorArgs = string.Empty;
+                        for (int i = 0; i < attribute.ConstructorArguments.Length; i++)
+                        {
+                            if(i > 0)
+                            {
+                                constructorArgs += ", ";
+                            }
+                            constructorArgs += attribute.ConstructorArguments[i].Value?.ToString() ?? string.Empty;
+                        }
+
+                        var ruleName = propertyName + ruleType.Name.Replace(" ", "");
+                        source.AppendLine($"// {ruleType.Name}");
+                        source.AppendLine($"var {ruleName} = new {ruleType.ToDisplayString()}({constructorArgs}).Validate(value);");
+                        source.AppendLine("if(!" + $"{ruleName}.IsValid){{");
+                        source.AppendLine($"     {propertyName}ValidationResults.Add({ruleName});");
+                        source.AppendLine("      "+ GenerateInvalidAllowanceCheck(attribute));
+                        source.AppendLine("}");
+
+                    }
                 }
 
             }
