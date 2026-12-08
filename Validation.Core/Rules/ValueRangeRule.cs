@@ -1,39 +1,44 @@
-﻿using Microsoft.CodeAnalysis;
-using System;
+﻿using System;
 using System.Text;
 
 namespace Validation.Core.Rules
 {
-    public class ValueRangeRule : IValidationRule
+    public class ValueRangeRule<T> : IValidationRule<T>, IValidationAttributeFind
+        where T : IComparable<T>
     {
         public string AttributeName => "Attributes.Types.ValueRangeAttribute";
 
         public string RuleName => "Value Range Rule";
 
-        public void Generate(
-            StringBuilder source,
-            IFieldSymbol field,
-            string propertyName,
-            AttributeData attribute)
+        private T minValue { get; }
+        private T maxValue { get; }
+
+        private Func<T> _minValueRef;
+        private Func<T> _maxValueRef;
+
+        public ValueRangeRule( T minValue, T maxValue)
         {
-            source.AppendLine($"// {RuleName}");
+            this.minValue = minValue;
+            this.maxValue = maxValue;
+        }
 
-            var min = attribute.ConstructorArguments[0].Value;
-            var max = attribute.ConstructorArguments[1].Value;
+        public ValueRangeRule(Func<T> minValueRef, Func<T> maxValueRef)
+        {
+            _minValueRef = minValueRef;
+            _maxValueRef = maxValueRef;
+        }
 
-            source.AppendLine($"var stringVal = value + \"\";");
-            source.AppendLine($"if(double.TryParse(stringVal, out var parsedValue)){{");
-            source.AppendLine($"    if(parsedValue < (double){min} || parsedValue > (double){max})");
-            source.AppendLine("     {");
-            source.AppendLine($"        if(int.TryParse({min} + \"\", out var minVal) && int.TryParse({max} + \"\", out var maxVal)) {{");
-            source.AppendLine($"            {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure($\"Value must be between {{minVal}} and {{maxVal}}.\"));");
+        public ValidationResult Validate(T value)
+        {
+            var min = _minValueRef() ?? minValue;
+            var max = _maxValueRef() ?? maxValue;
 
-            source.AppendLine("         } else {");
-            source.AppendLine($"            {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Value must be between {min} and {max}.\"));");
-            source.AppendLine("         }");
-            source.AppendLine("     }");
-            source.AppendLine("}");
+            if (value.CompareTo(min) < 0 || value.CompareTo(max) > 0)
+            {
+                return ValidationResult.Failure( $"Value is not within the allowed range of {min} to {max}.");
+            }
 
+            return ValidationResult.Success();
         }
     }
 }

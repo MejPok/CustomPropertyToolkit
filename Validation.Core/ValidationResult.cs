@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Attributes.Validation
+namespace Validation.Core
 {
     /// <summary>
     /// Represents the result of a validation operation. It indicates whether the validation was successful and provides an error message if it was not.

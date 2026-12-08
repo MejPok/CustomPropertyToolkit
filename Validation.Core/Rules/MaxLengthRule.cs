@@ -1,6 +1,4 @@
-﻿using Attributes.Validation;
-using Generator.ValidationRules;
-using System.Text;
+﻿using System.Text;
 
 namespace Validation.Core.Rules
 {

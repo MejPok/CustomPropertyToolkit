@@ -40,4 +40,8 @@
 	<ItemGroup>
 	  <ProjectReference Include="..\Validation.Core\Validation.Core.csproj" />
 	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="ValidationRules\" />
+	</ItemGroup>
 </Project>

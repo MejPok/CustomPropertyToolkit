@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Validation.Core.Rules
+namespace Validation.Core
 {
     public interface IValidationAttributeFind
     {

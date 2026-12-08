@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Validation.Core.Rules
+namespace Validation.Core
 {
     /// <summary>
     /// Defines the comparison operators for validation. Used with CompareToAttribute to specify the type of comparison to perform between two properties.

@@ -1,7 +1,7 @@
 ﻿using Attributes.Validation;
-using Generator.ValidationRules;
-using Generator.ValidationRules.Rules;
 using Microsoft.CodeAnalysis;
+using Validation.Core;
+using Validation.Core.Rules;
 using System.Text;
 using System;
 
@@ -32,10 +32,10 @@ namespace Generator
 
 
                 var validationRule = _validationRules.FirstOrDefault(x => x.AttributeName == attributeName);
-                if (validationRule != null && validationRule is IValidationRule<T> rule)
+                if (validationRule != null)
                 {
-                    source.AppendLine($"            //{rule.RuleName}");
                     source.AppendLine($"            //{validationRule.RuleName}");
+                    source.AppendLine($"            ");
 
                 }
 

@@ -1,25 +1,27 @@
-﻿using Microsoft.CodeAnalysis;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Validation.Core.Rules
 {
-    internal class PhoneNumberRule : IValidationRule
+    internal class PhoneNumberRule : IValidationRule<string>, IValidationAttributeFind
     {
         public string AttributeName => "Attributes.Types.PhoneNumberAttribute";
 
         public string RuleName => "Phone Number Rule";
 
-        public void Generate(StringBuilder source, IFieldSymbol field, string propertyName, AttributeData attribute)
+        public ValidationResult Validate(string value)
         {
-                
-            source.AppendLine($"            //{RuleName}");
-            source.AppendLine("global::System.Text.RegularExpressions.Regex validatePhoneNumberRegex = new global::System.Text.RegularExpressions.Regex(\"^\\\\+?\\\\d{1,4}?[-.\\\\s]?\\\\(?\\\\d{1,3}?\\\\)?[-.\\\\s]?\\\\d{1,4}[-.\\\\s]?\\\\d{1,4}[-.\\\\s]?\\\\d{1,9}$\");");
-            source.AppendLine($"if(!validatePhoneNumberRegex.IsMatch(value)) {{");
-            source.AppendLine($"    {propertyName}ValidationResults.Add(global::Attributes.Validation.ValidationResult.Failure(\"Not a valid phone number.\"));");
-            source.AppendLine("     " + ValidationGenerator.GenerateInvalidAllowanceCheck(attribute));
-            source.AppendLine("}");
+            Regex validatePhoneNumberRegex = new Regex(@"^\+?\d{1,4}?[-.\s]?\(?\d{1,3}?\)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9}$");
+            if(!validatePhoneNumberRegex.IsMatch(value))
+            {
+                return ValidationResult.Failure("Not a valid phone number.");
+            }
+            else
+            {
+                return ValidationResult.Success();
+            }
         }
     }
 }
