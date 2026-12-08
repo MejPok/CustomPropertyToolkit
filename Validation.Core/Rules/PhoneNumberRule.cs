@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace Validation.Core.Rules
 {
-    internal class PhoneNumberRule : IValidationRule<string>, IValidationAttributeFind
+    public class PhoneNumberRule : IValidationRule<string>, IValidationAttributeFind
     {
         public string AttributeName => "Attributes.Types.PhoneNumberAttribute";
 
@@ -13,7 +13,7 @@ namespace Validation.Core.Rules
 
         public ValidationResult Validate(string value)
         {
-            Regex validatePhoneNumberRegex = new Regex(@"^\+?\d{1,4}?[-.\s]?\(?\d{1,3}?\)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9}$");
+            Regex validatePhoneNumberRegex = new Regex(@"^\+?[\d\s()-]{7,20}$");
             if(!validatePhoneNumberRegex.IsMatch(value))
             {
                 return ValidationResult.Failure("Not a valid phone number.");

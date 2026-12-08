@@ -13,7 +13,7 @@ namespace Validation.Core.Rules
         {
             if (string.IsNullOrWhiteSpace(value))
             {
-                const string pattern = @"^ [^@\s] +@[^@\s] +\.[^@\s] +$\";
+                const string pattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
                 if (!global::System.Text.RegularExpressions.Regex.IsMatch(value.Trim(), pattern, global::System.Text.RegularExpressions.RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(100)))
                 {
                     return ValidationResult.Failure("Not valid email format.");

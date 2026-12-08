@@ -13,8 +13,8 @@ namespace Validation.Core.Rules
         private T minValue { get; }
         private T maxValue { get; }
 
-        private Func<T> _minValueRef;
-        private Func<T> _maxValueRef;
+        private Func<T>? _minValueRef;
+        private Func<T>? _maxValueRef;
 
         public ValueRangeRule( T minValue, T maxValue)
         {
@@ -30,8 +30,8 @@ namespace Validation.Core.Rules
 
         public ValidationResult Validate(T value)
         {
-            var min = _minValueRef() ?? minValue;
-            var max = _maxValueRef() ?? maxValue;
+            var min = _minValueRef is null ? minValue : _minValueRef();
+            var max = _maxValueRef is null ? maxValue : _maxValueRef();
 
             if (value.CompareTo(min) < 0 || value.CompareTo(max) > 0)
             {
