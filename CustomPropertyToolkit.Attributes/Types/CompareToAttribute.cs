@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Validation.Core;
+using Validation.Core.Rules;
 
 namespace Attributes.Types
 {
@@ -9,6 +11,7 @@ namespace Attributes.Types
     /// This attribute is used to mark a FIELD for comparison validation.
     /// </summary>
     [DefaultValidationBehavior(ValidationBehavior.AllowInvalid)]
+    [UseRule(typeof(CompareToRule<string>))]
     [AttributeUsage(AttributeTargets.Field)]
     public sealed class CompareToAttribute : ValidationAttribute
     {

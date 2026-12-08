@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CustomPropertyToolkit.Attributes\Attributes.csproj" />
     <ProjectReference Include="..\Generator\Generator.csproj" />
+    <ProjectReference Include="..\Validation.Core\Validation.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

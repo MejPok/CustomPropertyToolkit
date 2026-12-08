@@ -2,10 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Validation.Core.Rules;
 
 namespace Attributes.Types
 {
     [DefaultValidationBehavior(ValidationBehavior.AllowInvalid)]
+    [UseRule(typeof(ValueRangeRule<>))]
     [AttributeUsage(AttributeTargets.Field)]
     public class ValueRangeAttribute : ValidationAttribute
     {

@@ -1,6 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
+using System.Diagnostics;
 using System.Text;
 
 namespace Generator
@@ -66,6 +67,12 @@ namespace Generator
             source.AppendLine("#nullable enable");
             source.AppendLine("using System.Collections.ObjectModel;");
             source.AppendLine("using System.ComponentModel;");
+            source.AppendLine("using Attributes.Types;");
+            source.AppendLine("using Validation.Core.Rules;");
+            source.AppendLine("using Validation.Core;");
+
+
+
 
 
 
@@ -91,6 +98,7 @@ namespace Generator
 
             foreach (var filed in fields)
             {
+                Debug.Print("Generating property for field: " + filed.Name);
                 GenerateProperty(ref source, filed, type);
             }
 
@@ -158,7 +166,7 @@ namespace Generator
             source.AppendLine("     }");
 
             source.AppendLine($"public bool {propertyName}IsValid =>\r\n    {propertyName}ValidationResults.All(r => r.IsValid);");
-            source.AppendLine($"public ObservableCollection<global::Attributes.Validation.ValidationResult> {propertyName}ValidationResults {{ get; private set; }} = new ObservableCollection<global::Attributes.Validation.ValidationResult>();");
+            source.AppendLine($"public ObservableCollection<ValidationResult> {propertyName}ValidationResults {{ get; private set; }} = new ObservableCollection<ValidationResult>();");
         }
     }
 }
