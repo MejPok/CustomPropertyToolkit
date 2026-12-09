@@ -27,7 +27,17 @@ namespace Sample
             InitializeComponent();
             DataContext = this;
 
+            /*
             var rule = new MaxLengthRule(20).Validate("hehe");
+            var ruleset = new ValidationRuleSet<string>();
+
+            ruleset.AddValidationRule(new MaxLengthRule(5));
+            ruleset.AddValidationRule(new NumbersOnlyRule());
+
+
+            var result = ruleset.Validate("123"); 
+
+            MessageBox.Show($"IsValid: {result}, ErrorCount: {ruleset.ErrorMessages.Count}"); */
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
