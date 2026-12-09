@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using System.Diagnostics;
 using System.Text;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxTokenParser;
 
 namespace Generator
 {
@@ -72,10 +73,6 @@ namespace Generator
             source.AppendLine("using Validation.Core;");
 
 
-
-
-
-
             if (namespaceName != null) //vytvorim radoby namespace
             {
                 source.AppendLine($"namespace {namespaceName}");
@@ -84,23 +81,56 @@ namespace Generator
             }
 
 
-            source.AppendLine($"{accessibility} partial class {type.Name} : global::System.ComponentModel.INotifyPropertyChanged");
+            source.AppendLine($"{accessibility} partial class {type.Name} : global::System.ComponentModel.INotifyPropertyChanged, INotifyDataErrorInfo");
             source.AppendLine("{");
 
             bool implementsNotify = type.AllInterfaces.Any(i =>
-    i.ToDisplayString() == "System.ComponentModel.INotifyPropertyChanged");
+                i.ToDisplayString() == "System.ComponentModel.INotifyPropertyChanged");
 
             if (!implementsNotify)
             {
                 source.AppendLine("    public event global::System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;");
             }
-            
 
+            bool implementsINotifyDataErrorInfo = type.AllInterfaces.Any(i =>
+                i.ToDisplayString() == "System.ComponentModel.INotifyDataErrorInfo");
+
+            if (!implementsINotifyDataErrorInfo)
+            {
+                source.AppendLine("    public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;");
+            }
+
+            source.AppendLine("public System.Collections.IEnumerable GetErrors(string? propertyName)");
+            source.AppendLine("{");
+
+            foreach (var field in fields)
+            {
+                var propertyName = ValidationGenerator.CreateUnusedValidPropertyName(field.Name, type);
+
+                source.AppendLine(
+                    $"    if (string.IsNullOrEmpty(propertyName) || propertyName == nameof({propertyName}))");
+                source.AppendLine("    {");
+                source.AppendLine($"        foreach (var result in {propertyName}ValidationResults)");
+                source.AppendLine("        {");
+                source.AppendLine("            if (!result.IsValid && result.ErrorMessage != null)");
+                source.AppendLine("                yield return result.ErrorMessage;");
+                source.AppendLine("        }");
+                source.AppendLine("    }");
+            }
+
+            source.AppendLine("}");
+
+
+            List<string> propertyNames = new List<string>(); //for generating HasErrors property
             foreach (var filed in fields)
             {
                 Debug.Print("Generating property for field: " + filed.Name);
                 GenerateProperty(ref source, filed, type);
+
+                propertyNames.Add(ValidationGenerator.CreateUnusedValidPropertyName(filed.Name, type)); //get the property name for generating HasErrors property
             }
+
+            source.AppendLine("public bool HasErrors => " + string.Join(" || ", propertyNames.Select(name => $"{name}HasErrors")) + ";");
 
 
             source.AppendLine("}");
@@ -126,7 +156,8 @@ namespace Generator
 
             var propertyName = ValidationGenerator.CreateUnusedValidPropertyName(field.Name, type);
 
-
+            source.AppendLine($"   public bool {propertyName}HasErrors =>  {propertyName}ValidationResults.Any(r => !r.IsValid);");
+            
             var propertyType = field.Type.ToDisplayString(
                 SymbolDisplayFormat.FullyQualifiedFormat
             );
@@ -155,17 +186,18 @@ namespace Generator
 
             source.AppendLine($"                if(allowSetting){{");
             source.AppendLine($"                    {field.Name} = value;");
-
             source.AppendLine($"                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName})));");
             source.AppendLine("                 }");
-            source.AppendLine($"                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName}IsValid)));");
+            source.AppendLine($"                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName}HasErrors)));");
+            source.AppendLine($"                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasErrors)));");
+            source.AppendLine($"                ErrorsChanged?.Invoke(\r\n    this,\r\n    new DataErrorsChangedEventArgs(nameof({propertyName}))\r\n);");
+
             source.AppendLine("             }");
 
 
             source.AppendLine("         }"); //setterend
             source.AppendLine("     }");
 
-            source.AppendLine($"public bool {propertyName}IsValid =>\r\n    {propertyName}ValidationResults.All(r => r.IsValid);");
             source.AppendLine($"public ObservableCollection<ValidationResult> {propertyName}ValidationResults {{ get; private set; }} = new ObservableCollection<ValidationResult>();");
         }
     }
