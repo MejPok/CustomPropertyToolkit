@@ -22,6 +22,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Compile Remove="ValidationRules\**" />
+	  <EmbeddedResource Remove="ValidationRules\**" />
+	  <None Remove="ValidationRules\**" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<None Include="..\README.md" Pack="true" PackagePath="\" />
 	</ItemGroup>
 
@@ -39,9 +45,5 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\Validation.Core\Validation.Core.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="ValidationRules\" />
 	</ItemGroup>
 </Project>
