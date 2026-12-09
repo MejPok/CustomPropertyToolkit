@@ -1,12 +1,13 @@
 # CustomPropertyToolkit
 
-CustomPropertyToolkit is a Roslyn source generator that turns annotated fields into observable properties and adds validation code at compile time. The goal is to keep model code focused on its data while still making property changes and validation state available to a UI.
+CustomPropertyToolkit is a custom validation library that can turn annotated fields into observable properties and adds validation code at compile time. The goal is to keep model code focused on its data while still making property changes and validation state available to a UI.
+The validation can be either used as an libary API or in MVVM with attributes on fields.
 
-The repository includes the generator, its attribute definitions, a small WPF sample, and xUnit tests. The sample is useful for seeing the generated members in a UI scenario; the package itself is intended for use from C# projects that support Roslyn source generators.
+The repository includes the validation core, generator, its attribute definitions, a small WPF sample, and xUnit tests. The sample is useful for seeing the generated members in a UI scenario;
 
 ## Install
 
-Once the package is published, install it with:
+Install it with:
 
 ```sh
 dotnet add package CustomPropertyToolkit
@@ -17,8 +18,6 @@ During development, you can build and pack the generator project from the reposi
 ```sh
 dotnet pack ./Generator/Generator.csproj --configuration Release
 ```
-
-The `.nupkg` is produced under `Generator/bin/Release`. To try it locally before publishing, add that package to a test project using a local NuGet source.
 
 ## Basic usage
 
@@ -39,6 +38,26 @@ public partial class Person
 The generated property exposes the backing field and raises `PropertyChanged` when its value changes. The generated partial class implements `INotifyPropertyChanged` and declares the event if the original type does not already implement the interface.
 
 ## Validation
+
+Validation can either be used on AutoProperty fields or standalone through Validation.Core 
+Example of validation API:
+
+```csharp
+using Validation.Core;
+
+public partial class Person
+{
+    public string Name {get; set;}
+    
+    public bool AssignName(string newName){
+        var rule = new MaxLengthRule(20); //sets the maximum allowed length of a string to 20
+
+        var result = rule.Validate(newName);
+
+        return result.IsValid;
+    }
+}
+```
 
 Validation attributes are placed on the same field as `[AutoProperty]`. The generator creates a `{Property}ValidationResults` collection and a `{Property}IsValid` property. When a new value is assigned, it clears the previous results, runs the configured rules, and raises change notifications for the property and its validity state.
 
@@ -78,8 +97,9 @@ Available validation attributes are:
 
 | Directory | Contents |
 | --- | --- |
-| `Generator/` | Roslyn incremental source generator and validation code generation. |
-| `CustomPropertyToolkit.Attributes/` | Attributes and validation result types used by consumer code. |
+| `Validation.Core/` | Validation rules and behaviour |
+| `Generator/` | Roslyn incremental source generator and generating validation from rules. |
+| `CustomPropertyToolkit.Attributes/` | Attributes paired to rules used by generator. |
 | `Sample/` | WPF example application. |
 | `Testing/` | xUnit tests for generator output and validation rules. |
 
