@@ -59,6 +59,29 @@ public partial class Person
 }
 ```
 
+You can also use rule sets to impose multiple rules at once:
+
+```csharp
+using Validation.Core;
+
+public partial class Person
+{
+    public string Name {get; set;}
+    
+    public bool AssignName(string newName){
+        var ruleset = new ValidationRuleSet<string>();
+
+        ruleset.AddValidationRule(new MaxLengthRule(5));
+        ruleset.AddValidationRule(new NumbersOnlyRule()); //check whether there are only numbers
+
+
+        var result = ruleset.Validate(newName); 
+
+        return result.IsValid;
+    }
+}
+```
+
 Validation attributes are placed on the same field as `[AutoProperty]`. The generator creates a `{Property}ValidationResults` collection and a `{Property}IsValid` property. When a new value is assigned, it clears the previous results, runs the configured rules, and raises change notifications for the property and its validity state.
 
 ```csharp
