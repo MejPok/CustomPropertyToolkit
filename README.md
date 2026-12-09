@@ -95,11 +95,27 @@ public partial class Person
 }
 ```
 
+Changing the setting behaviour of MaxLength rule. This changes the default invalid setting behaviour of MaxLength. Now you will be able to go beyond max length.
+
+```csharp
+using Attributes.Types;
+
+public partial class Person
+{
+    [AutoProperty]
+    [MaxLength(40, Behavior = ValidationBehavior.AllowInvalid)]
+    [MinLength(2)]
+    private string _name = "Ada";
+}
+```
+
+
 Available validation attributes are:
 
 | Attribute | Purpose |
 | --- | --- |
 | `MaxLength(length)` | Checks a value against a maximum length. |
+| `MinLength(length)` | Checks a value against a minimum length. |
 | `NumbersOnly` | Checks that a value contains only numeric characters. |
 | `Email` | Checks an email address. |
 | `PhoneNumber` | Checks a phone number. |

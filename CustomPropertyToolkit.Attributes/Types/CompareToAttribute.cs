@@ -10,6 +10,7 @@ namespace Attributes.Types
     /// <summary>
     /// This attribute is used to mark a FIELD for comparison validation.
     /// </summary>
+    [CreatesDependencies(0)]
     [DefaultValidationBehavior(ValidationBehavior.AllowInvalid)]
     [UseRule(typeof(CompareToRule<string>))]
     [AttributeUsage(AttributeTargets.Field)]

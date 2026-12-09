@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Windows;
 using Validation.Core;
 using Attributes.Types;
+using Attributes.Validation;
 
 namespace Sample
 {
@@ -18,6 +19,8 @@ namespace Sample
 
         [AutoProperty]
         [PhoneNumber]
+        [MaxLength(14)]
+        [MinLength(2, Behavior = ValidationBehavior.AllowInvalid)]
         public string message = "hey";
         public string intMessage = "0";
         public int MaxValue = 123;

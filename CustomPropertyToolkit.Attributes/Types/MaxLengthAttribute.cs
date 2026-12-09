@@ -17,12 +17,12 @@ namespace Attributes.Types
     [AttributeUsage(AttributeTargets.Field)]
     public sealed class MaxLengthAttribute : ValidationAttribute
     {
-        public double Length { get; }
+        public double MaxLength { get; }
 
 
-        public MaxLengthAttribute(double Length)
+        public MaxLengthAttribute(double MaxLength)
         {
-            this.Length = Length;
+            this.MaxLength = MaxLength;
         }
 
     }
