@@ -23,5 +23,30 @@ namespace Attributes.Types
             OtherProperty = otherProperty;
             Comparator = comparator;
         }
+
+        /*public int cenatiskuzakladni(){ 
+         * int cena = 0;
+         * if(pocetStran <= 20){
+         *  cena =  pocetstart * 20; 
+         * }
+         * if(pocetStran > 20){
+         *  cena = (pocetstart * 5) + (pocetStran - 20) * 3;
+         * }
+         * return cena
+         * }
+         
+         public int finalCena(){
+            if(jeStundet){
+               return (int)(cenatiskuzakladni() * 0.2);
+            }
+            else{
+                if(pocetstran >= 50){
+                    return cenatiskuzakladni() * 0.1;
+                } else {
+                    return cenatiskuzakladni();
+                }
+            }
+        }
+         */
     }
 }

@@ -49,7 +49,10 @@ namespace Generator
 
                         var ruleName = propertyName + ruleType.Name.Replace(" ", "");
                         source.AppendLine($"// {ruleType.Name}");
-                        source.AppendLine($"var {ruleName} = new {ruleType.ToDisplayString()}({constructorArgs}).Validate(value);");
+                        source.AppendLine($"var ruleset = new ValidationRuleSet();");
+                        source.AppendLine($"ruleset.AddValidationRule(new {ruleType.ToDisplayString()}({constructorArgs}).Validate(value);)");
+
+                        source.AppendLine($"var {ruleName} = ");
                         source.AppendLine("if(!" + $"{ruleName}.IsValid){{");
                         source.AppendLine($"     {propertyName}ValidationResults.Add({ruleName});");
                         source.AppendLine("      "+ GenerateInvalidAllowanceCheck(attribute));
