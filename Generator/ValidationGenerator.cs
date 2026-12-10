@@ -15,6 +15,17 @@ namespace Generator
         public static bool ValidateAttribute(ref StringBuilder source, IFieldSymbol field, string propertyName)
         {
 
+            var propertyType = field.Type.ToDisplayString(
+                SymbolDisplayFormat.FullyQualifiedFormat
+            );
+
+            source.AppendLine("// revalidation function");
+            source.AppendLine($"    public bool Validate{propertyName}({propertyType} value)");
+            source.AppendLine("     {");
+            source.AppendLine("     bool allowSetting = true;");
+            
+
+
             foreach (var attribute in field.GetAttributes())
             {
                 var attributeName =
@@ -48,25 +59,29 @@ namespace Generator
                         }
 
                         var ruleName = propertyName + ruleType.Name.Replace(" ", "");
-                        source.AppendLine($"// {ruleType.Name}");
-                        source.AppendLine($"var ruleset = new ValidationRuleSet();");
-                        source.AppendLine($"ruleset.AddValidationRule(new {ruleType.ToDisplayString()}({constructorArgs}).Validate(value);)");
+                        source.AppendLine($"    // {ruleType.Name}");
 
-                        source.AppendLine($"var {ruleName} = ");
-                        source.AppendLine("if(!" + $"{ruleName}.IsValid){{");
-                        source.AppendLine($"     {propertyName}ValidationResults.Add({ruleName});");
-                        source.AppendLine("      "+ GenerateInvalidAllowanceCheck(attribute));
-                        source.AppendLine("}");
+                        source.AppendLine($"    var {ruleName} = new {ruleType.ToDisplayString()}({constructorArgs}).Validate(value);");
+                        source.AppendLine("     if(!" + $"{ruleName}.IsValid){{");
+                        source.AppendLine($"        {propertyName}ValidationResults.Add({ruleName});");
+                        source.AppendLine("         "+ GenerateInvalidAllowanceCheck(attribute));
+                        source.AppendLine("     }");
 
                     }
                 }
 
             }
+            source.AppendLine($"                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName}HasErrors)));");
+            source.AppendLine($"                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasErrors)));");
+            source.AppendLine($"                ErrorsChanged?.Invoke(\r\n    this,\r\n    new DataErrorsChangedEventArgs(nameof({propertyName}))\r\n);");
 
+            source.AppendLine("return allowSetting;");
 
+            source.AppendLine("}");
             return true;
 
         }
+       
 
         public static string GenerateInvalidAllowanceCheck(Microsoft.CodeAnalysis.AttributeData attribute)
         {

@@ -1,4 +1,5 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using Attributes;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using System.Diagnostics;
@@ -109,6 +110,17 @@ namespace Generator
             }
             source.AppendLine("}");
 
+            string dictionaryDefinition = "public Dictionary<string, List<string>> propertyDependencies = new Dictionary<string, List<string>>(){ ";
+            source.AppendLine($"// Dependency dictionary for properties");
+            source.AppendLine(dictionaryDefinition);
+
+
+            foreach (var filed in fields)
+            {
+                DependencyGenerator.GenerateDependencyDictionary(ref source, filed, ValidationGenerator.CreateUnusedValidPropertyName(filed.Name, type));
+            }
+
+            source.AppendLine("};");
 
             List<string> propertyNames = new List<string>(); //for generating HasErrors property
             foreach (var filed in fields)
@@ -146,10 +158,12 @@ namespace Generator
             var propertyName = ValidationGenerator.CreateUnusedValidPropertyName(field.Name, type);
 
             source.AppendLine($"   public bool {propertyName}HasErrors =>  {propertyName}ValidationResults.Any(r => !r.IsValid);");
-            
+
             var propertyType = field.Type.ToDisplayString(
                 SymbolDisplayFormat.FullyQualifiedFormat
             );
+
+            ValidationGenerator.ValidateAttribute(ref source, field, propertyName);
 
             source.AppendLine($"    public {propertyType} {propertyName}");
 
@@ -164,15 +178,8 @@ namespace Generator
             source.AppendLine($"            if({field.Name} != value)");
             source.AppendLine("             {");
             source.AppendLine($"                {propertyName}ValidationResults.Clear();");
-
-            source.AppendLine($"                bool allowSetting = true;");
-
-
-
-
-            ValidationGenerator.ValidateAttribute(ref source, field, propertyName);
-
-
+            source.AppendLine($"                bool allowSetting = Validate{propertyName}(value);");
+            source.AppendLine($"                ");
             source.AppendLine($"                if(allowSetting){{");
             source.AppendLine($"                    {field.Name} = value;");
             source.AppendLine($"                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName})));");

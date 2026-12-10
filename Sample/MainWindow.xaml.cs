@@ -19,7 +19,7 @@ namespace Sample
 
         [AutoProperty]
         [PhoneNumber]
-        [MaxLength(14)]
+        [MaxLength(14, Behavior = ValidationBehavior.Strict)]
         [MinLength(2, Behavior = ValidationBehavior.AllowInvalid)]
         public string message = "hey";
         public string intMessage = "0";
