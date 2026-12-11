@@ -45,16 +45,29 @@ namespace Generator
 
                     if (ruleType != null)
                     {
-                        string constructorArgs = string.Empty;
+                        var dependencyIndexes = GetDependencyArgumentIndexes(attribute);
+
+                        var constructorArgs = new List<string>();
+
                         for (int i = 0; i < attribute.ConstructorArguments.Length; i++)
                         {
-                            if (i > 0)
+                            var argument = attribute.ConstructorArguments[i];
+
+                            if (dependencyIndexes.Contains(i))
                             {
-                                constructorArgs += ", ";
+                                // This argument represents another property.
+                                var dependencyName = argument.Value?.ToString();
+
+                                constructorArgs.Add($"() => {dependencyName}");
                             }
-                            constructorArgs += GetConstructorArgument(
-                        attribute.ConstructorArguments[i]);
+                            else
+                            {
+                                // Normal constructor argument.
+                                constructorArgs.Add(GetConstructorArgument(argument));
+                            }
                         }
+
+                        string arguments = string.Join(", ", constructorArgs);
 
                         var ruleName = propertyName + ruleType.Name.Replace(" ", "");
                         source.AppendLine($"    // {ruleType.Name}");
@@ -78,6 +91,22 @@ namespace Generator
             source.AppendLine("}");
             return true;
 
+        }
+
+        private static int[] GetDependencyArgumentIndexes(AttributeData attribute)
+        {
+            var metadata = attribute.AttributeClass?
+                .GetAttributes()
+                .FirstOrDefault(x =>
+                    x.AttributeClass?.ToDisplayString() ==
+                    "Attributes.Validation.CreatesDependenciesAttribute");
+
+            if (metadata == null || metadata.ConstructorArguments.Length == 0)
+                return Array.Empty<int>();
+
+            return metadata.ConstructorArguments[0].Values
+                .Select(x => Convert.ToInt32(x.Value))
+                .ToArray();
         }
 
         private static string GetConstructorArgument(TypedConstant argument)

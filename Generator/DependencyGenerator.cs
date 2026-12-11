@@ -52,7 +52,7 @@ namespace Attributes
                     var ruleAttribute = attribute.AttributeClass?
                         .GetAttributes()
                         .FirstOrDefault(x =>
-                            x.AttributeClass?.Name == "CreatePropertyDependenciesAttribute");
+                            x.AttributeClass?.Name == "CreateDependenciesAttribute");
 
                     if (ruleAttribute == null)
                         continue;
