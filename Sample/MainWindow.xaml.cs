@@ -18,9 +18,10 @@ namespace Sample
         //Implementing INotifyPropertyChanged is not necessary, the source generator will automatically implement it for you, if u do, then it isnt a problem aswell.
 
         [AutoProperty]
-        [PhoneNumber]
         [MaxLength(14, Behavior = ValidationBehavior.Strict)]
         [MinLength(2, Behavior = ValidationBehavior.AllowInvalid)]
+        [NumbersOnly]
+        [CompareTo(nameof(MaxValue), ComparatorEnum.LessThan)]
         public string message = "hey";
         public string intMessage = "0";
         public int MaxValue = 123;

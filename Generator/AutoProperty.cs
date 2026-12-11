@@ -110,17 +110,11 @@ namespace Generator
             }
             source.AppendLine("}");
 
-            string dictionaryDefinition = "public Dictionary<string, List<string>> propertyDependencies = new Dictionary<string, List<string>>(){ ";
-            source.AppendLine($"// Dependency dictionary for properties");
-            source.AppendLine(dictionaryDefinition);
 
+            var dependencyGenerator = new DependencyGenerator();
+            dependencyGenerator.GenerateWholeDependencyDictionary(fields);
 
-            foreach (var filed in fields)
-            {
-                DependencyGenerator.GenerateDependencyDictionary(ref source, filed, ValidationGenerator.CreateUnusedValidPropertyName(filed.Name, type));
-            }
-
-            source.AppendLine("};");
+            dependencyGenerator.GenerateDictionaryIntoFile(ref source);
 
             List<string> propertyNames = new List<string>(); //for generating HasErrors property
             foreach (var filed in fields)

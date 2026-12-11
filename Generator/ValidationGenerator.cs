@@ -1,9 +1,6 @@
 ﻿using Attributes.Validation;
 using Microsoft.CodeAnalysis;
-using Validation.Core;
-using Validation.Core.Rules;
 using System.Text;
-using System;
 
 namespace Generator
 {
@@ -23,7 +20,7 @@ namespace Generator
             source.AppendLine($"    public bool Validate{propertyName}({propertyType} value)");
             source.AppendLine("     {");
             source.AppendLine("     bool allowSetting = true;");
-            
+
 
 
             foreach (var attribute in field.GetAttributes())
@@ -51,11 +48,12 @@ namespace Generator
                         string constructorArgs = string.Empty;
                         for (int i = 0; i < attribute.ConstructorArguments.Length; i++)
                         {
-                            if(i > 0)
+                            if (i > 0)
                             {
                                 constructorArgs += ", ";
                             }
-                            constructorArgs += attribute.ConstructorArguments[i].Value?.ToString() ?? string.Empty;
+                            constructorArgs += GetConstructorArgument(
+                        attribute.ConstructorArguments[i]);
                         }
 
                         var ruleName = propertyName + ruleType.Name.Replace(" ", "");
@@ -64,7 +62,7 @@ namespace Generator
                         source.AppendLine($"    var {ruleName} = new {ruleType.ToDisplayString()}({constructorArgs}).Validate(value);");
                         source.AppendLine("     if(!" + $"{ruleName}.IsValid){{");
                         source.AppendLine($"        {propertyName}ValidationResults.Add({ruleName});");
-                        source.AppendLine("         "+ GenerateInvalidAllowanceCheck(attribute));
+                        source.AppendLine("         " + GenerateInvalidAllowanceCheck(attribute));
                         source.AppendLine("     }");
 
                     }
@@ -81,7 +79,29 @@ namespace Generator
             return true;
 
         }
-       
+
+        private static string GetConstructorArgument(TypedConstant argument)
+        {
+            if (argument.Type?.TypeKind == TypeKind.Enum)
+            {
+                var enumType = argument.Type.ToDisplayString();
+
+                var enumValue = Convert.ToInt32(argument.Value);
+
+                var enumMember = argument.Type
+                    .GetMembers()
+                    .OfType<IFieldSymbol>()
+                    .FirstOrDefault(x =>
+                        Convert.ToInt32(x.ConstantValue) == enumValue);
+
+                if (enumMember != null)
+                {
+                    return $"{enumType}.{enumMember.Name}";
+                }
+            }
+
+            return argument.Value?.ToString() ?? string.Empty;
+        }
 
         public static string GenerateInvalidAllowanceCheck(Microsoft.CodeAnalysis.AttributeData attribute)
         {
@@ -134,7 +154,7 @@ namespace Generator
             if (fieldName.StartsWith("_", StringComparison.Ordinal))
                 fieldName = fieldName.Substring(1); //odmazu _
 
-            
+
 
             var propertyName =
                 char.ToUpperInvariant(fieldName[0]) + fieldName.Substring(1);
