@@ -9,24 +9,17 @@ namespace Attributes.Types
     [DefaultValidationBehavior(ValidationBehavior.AllowInvalid)]
     [UseRule(typeof(ValueRangeRule<>))]
     [AttributeUsage(AttributeTargets.Field)]
-    public class ValueRangeAttribute : ValidationAttribute
+    public class ValueRangeProperty : ValidationAttribute
     {
         public double Min { get; }
         public double Max { get; }
 
-        public string minProperty { get; }
-        public string maxProperty { get; }
 
-        public ValueRangeAttribute(double min, double max)
+        public ValueRangeProperty(double min, double max)
         {
             Min = min;
             Max = max;
         }
 
-        public ValueRangeAttribute(string min, string max)
-        {
-            minProperty = min;
-            maxProperty = max;
-        }
     }
 }
