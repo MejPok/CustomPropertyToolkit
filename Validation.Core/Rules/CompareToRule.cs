@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using Validation.Core;
 
 namespace Validation.Core.Rules
@@ -10,11 +11,11 @@ namespace Validation.Core.Rules
         public string RuleName => "Compare To Rule";
         public string AttributeName => "Attributes.Types.CompareToAttribute";
 
-        private readonly Func<T> _otherValue;
+        private readonly Func<object?> _otherValue;
         private readonly ComparatorEnum _comparator;
 
         public CompareToRule(
-            Func<T> otherValue,
+            Func<object?> otherValue,
             ComparatorEnum comparator)
         {
             _otherValue = otherValue;
@@ -24,7 +25,24 @@ namespace Validation.Core.Rules
 
         public ValidationResult Validate(T value)
         {
-            int comparison = value.CompareTo(_otherValue());
+            var otherValue = _otherValue();
+            int comparison;
+
+            if (otherValue is T sameTypeValue)
+            {
+                comparison = value.CompareTo(sameTypeValue);
+            }
+            else if (TryCompareAsDecimal(value, otherValue, out var numericComparison))
+            {
+                comparison = numericComparison;
+            }
+            else
+            {
+                return ValidationResult.Failure(
+                    $"Cannot compare '{FormatValue(value)}' ({typeof(T).Name}) with " +
+                    $"'{FormatValue(otherValue)}' ({otherValue?.GetType().Name ?? "null"}); " +
+                    "the values must be the same type or valid numbers.");
+            }
 
             bool isValid = _comparator switch
             {
@@ -38,7 +56,55 @@ namespace Validation.Core.Rules
 
             return isValid
                 ? ValidationResult.Success()
-                : ValidationResult.Failure("Comparison validation failed.");
+                : ValidationResult.Failure(
+                    $"Expected '{FormatValue(value)}' to be {GetOperatorText(_comparator)} " +
+                    $"'{FormatValue(otherValue)}'.");
+        }
+
+        private static string GetOperatorText(ComparatorEnum comparator) => comparator switch
+        {
+            ComparatorEnum.GreaterThan => "greater than",
+            ComparatorEnum.GreaterThanOrEqualTo => "greater than or equal to",
+            ComparatorEnum.LessThan => "less than",
+            ComparatorEnum.LessThanOrEqualTo => "less than or equal to",
+            ComparatorEnum.EqualTo => "equal to",
+            _ => comparator.ToString()
+        };
+
+        private static string FormatValue(object? value) =>
+            Convert.ToString(value, CultureInfo.InvariantCulture) ?? "null";
+
+        private static bool TryCompareAsDecimal(object? left, object? right, out int comparison)
+        {
+            comparison = 0;
+            if (!TryConvertToDecimal(left, out var leftNumber) ||
+                !TryConvertToDecimal(right, out var rightNumber))
+                return false;
+
+            comparison = leftNumber.CompareTo(rightNumber);
+            return true;
+        }
+
+        private static bool TryConvertToDecimal(object? value, out decimal result)
+        {
+            if (value is string text)
+                return decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out result);
+
+            if (value is IConvertible convertible)
+            {
+                try
+                {
+                    result = convertible.ToDecimal(CultureInfo.InvariantCulture);
+                    return true;
+                }
+                catch (Exception ex) when (ex is FormatException || ex is InvalidCastException || ex is OverflowException)
+                {
+                    // This type cannot be represented as a decimal.
+                }
+            }
+
+            result = 0;
+            return false;
         }
     }
 }

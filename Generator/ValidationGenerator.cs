@@ -45,6 +45,16 @@ namespace Generator
 
                     if (ruleType != null)
                     {
+
+                        if (ruleType.IsGenericType)
+                        {
+                            var definition = ruleType.OriginalDefinition;
+                            if (definition.Arity != 1)
+                                continue;
+
+                            ruleType = definition.Construct(field.Type);
+                        }
+
                         var dependencyIndexes = GetDependencyArgumentIndexes(attribute);
 
                         var constructorArgs = new List<string>();

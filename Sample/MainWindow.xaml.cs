@@ -20,7 +20,7 @@ namespace Sample
         [AutoProperty]
         [MaxLength(14, Behavior = ValidationBehavior.Strict)]
         [MinLength(2, Behavior = ValidationBehavior.AllowInvalid)]
-        [NumbersOnly]
+        [NumbersOnly(Behavior = ValidationBehavior.AllowInvalid)]
         [CompareTo(nameof(MaxValue), ComparatorEnum.LessThan)]
         public string message = "hey";
         public string intMessage = "0";

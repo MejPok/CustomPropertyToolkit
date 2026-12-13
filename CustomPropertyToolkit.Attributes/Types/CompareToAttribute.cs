@@ -12,7 +12,7 @@ namespace Attributes.Types
     /// </summary>
     [CreateDependencies(0)]
     [DefaultValidationBehavior(ValidationBehavior.AllowInvalid)]
-    [UseRule(typeof(CompareToRule<string>))]
+    [UseRule(typeof(CompareToRule<>))]
     [AttributeUsage(AttributeTargets.Field)]
     public sealed class CompareToAttribute : ValidationAttribute
     {
