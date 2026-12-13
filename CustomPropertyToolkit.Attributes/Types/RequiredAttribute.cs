@@ -6,7 +6,7 @@ using Validation.Core.Rules;
 
 namespace Attributes.Types
 {
-    [DefaultValidationBehavior(ValidationBehavior.Strict)]
+    [DefaultValidationBehavior(ValidationBehavior.AllowInvalid)]
     [UseRule(typeof(RequiredRule))]
     [AttributeUsage(AttributeTargets.Field)]
     public class RequiredAttribute : ValidationAttribute

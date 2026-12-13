@@ -4,6 +4,9 @@ using System.Globalization;
 
 namespace Validation.Core.Rules
 {
+    /// <summary>
+    /// Represents a validation rule that cheks whether a value is between two other values.
+    /// </summary>
     public class ValueRangeRule<T> : IValidationRule<T>, IValidationAttributeFind
         where T : IComparable<T>
     {
