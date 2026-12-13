@@ -19,8 +19,8 @@ namespace Attributes
             for(int i = 0; i < propertyDependencies.Count; i++)
             {
                 KeyValuePair<string, List<string>> pair = propertyDependencies.ElementAt(i);
-                source.AppendLine($"{{{pair.Key}, {pair.Value}}}");
-                if(propertyDependencies.Count > 1 && i != 0 && i != propertyDependencies.Count - 1)
+                source.AppendLine($"{{ \"{pair.Key}\", new List<string> {{ {string.Join(", ", pair.Value.Select(value => $"\"{value}\""))} }} }},");
+                if (propertyDependencies.Count > 1 && i != 0 && i != propertyDependencies.Count - 1)
                 {
                     source.Append(",");
                 }
@@ -58,8 +58,8 @@ namespace Attributes
                         continue;
 
                     // get the index of the dependency argument
-                    if (ruleAttribute.ConstructorArguments.Length == 0 ||
-                        ruleAttribute.ConstructorArguments[0].Value is not int constructorIndex)
+                    var indexes = ruleAttribute.ConstructorArguments[0].Values;
+                    if (indexes.Length == 0 || indexes[0].Value is not int constructorIndex)
                         continue;
 
                     // Check whether the index exists

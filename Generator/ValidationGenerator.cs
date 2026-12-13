@@ -72,7 +72,7 @@ namespace Generator
                         var ruleName = propertyName + ruleType.Name.Replace(" ", "");
                         source.AppendLine($"    // {ruleType.Name}");
 
-                        source.AppendLine($"    var {ruleName} = new {ruleType.ToDisplayString()}({constructorArgs}).Validate(value);");
+                        source.AppendLine($"    var {ruleName} = new {ruleType.ToDisplayString()}({arguments}).Validate(value);");
                         source.AppendLine("     if(!" + $"{ruleName}.IsValid){{");
                         source.AppendLine($"        {propertyName}ValidationResults.Add({ruleName});");
                         source.AppendLine("         " + GenerateInvalidAllowanceCheck(attribute));
@@ -99,7 +99,7 @@ namespace Generator
                 .GetAttributes()
                 .FirstOrDefault(x =>
                     x.AttributeClass?.ToDisplayString() ==
-                    "Attributes.Validation.CreatesDependenciesAttribute");
+                    "Attributes.Validation.CreateDependenciesAttribute");
 
             if (metadata == null || metadata.ConstructorArguments.Length == 0)
                 return Array.Empty<int>();
