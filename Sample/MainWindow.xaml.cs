@@ -21,7 +21,7 @@ namespace Sample
         [MaxLength(14, Behavior = ValidationBehavior.Strict)]
         [MinLength(2, Behavior = ValidationBehavior.AllowInvalid)]
         [NumbersOnly(Behavior = ValidationBehavior.AllowInvalid)]
-        [ValueRangeProperties(nameof(IntMessage), nameof(MaxValue))]
+        [CompareTo(nameof(IntMessage), ComparatorEnum.LessThan)]
         public string message = "hey";
 
         [AutoProperty]
@@ -34,28 +34,6 @@ namespace Sample
         {
             InitializeComponent();
             DataContext = this;
-
-            /*
-            var rule = new MaxLengthRule(20).Validate("hehe");
-            var ruleset = new ValidationRuleSet<string>();
-
-            ruleset.AddValidationRule(new MaxLengthRule(5));
-            ruleset.AddValidationRule(new NumbersOnlyRule());
-
-
-            var result = ruleset.Validate("123"); 
-
-            MessageBox.Show($"IsValid: {result}, ErrorCount: {ruleset.ErrorMessages.Count}"); */
-        }
-
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-            /*
-            foreach(var error in MessageValidationResults)
-            {
-                MessageBox.Show(error.ErrorMessage);
-            }
-            */
         }
     }
 }

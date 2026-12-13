@@ -1,5 +1,8 @@
 ﻿namespace Validation.Core.Rules
 {
+    /// <summary>
+    /// Validation rule that validates whether a string is a valid email.
+    /// </summary>
     public class EmailRule : IValidationRule<string>, IValidationAttributeFind
     {
         public string AttributeName => "Attributes.Types.EmailAttribute";

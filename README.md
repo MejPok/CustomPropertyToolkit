@@ -108,9 +108,34 @@ public partial class Person
     private string _name = "Ada";
 }
 ```
+Some attributes and validation rules implement automatic dependency on other properties. In this scenario, Message gets revalidated everytime the IntMessage changes.
 
+```csharp
+    public partial class MainWindow : Window //class must be partial for the source generator to work
+    {
+        //Implementing INotifyPropertyChanged is not necessary, the source generator will automatically implement it for you, if u do, then it isnt a problem aswell.
 
-Available validation attributes are:
+        [AutoProperty]
+        [MaxLength(14, Behavior = ValidationBehavior.Strict)]
+        [MinLength(2, Behavior = ValidationBehavior.AllowInvalid)]
+        [NumbersOnly(Behavior = ValidationBehavior.AllowInvalid)]
+        [CompareTo(nameof(IntMessage), ComparatorEnum.LessThan)]
+        public string message = "hey";
+
+        [AutoProperty]
+        [NumbersOnly]
+        [MaxLength(5)]
+        public string intMessage = "20";
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            DataContext = this;
+        }
+    }
+```
+
+Available validation attributes/rules are:
 
 | Attribute | Purpose |
 | --- | --- |
@@ -121,8 +146,15 @@ Available validation attributes are:
 | `PhoneNumber` | Checks a phone number. |
 | `ValueRange(min, max)` | Checks a numeric value against a range; it also has a constructor that accepts property names. |
 | `CompareTo(propertyName, comparator)` | Compares a value with another property using `ComparatorEnum`. |
+| `Regex(regexExpression)` | Compares the value against regex. |
+| `Required` | Checks whether value is not empty/null or has whitespace only. |
+| `Url` | Checks whether the value is a valid url. |
+
+
 
 `MaxLength` and `NumbersOnly` default to strict behavior: an invalid value is not assigned. The other validation attributes default to allowing the value while reporting invalid results. The validation behavior can be configured on an attribute with its `Behavior` named argument or set as a default on a class with `DefaultValidationBehavior`.
+
+You can create your own validation rules and attributes using the public interfaces.
 
 ## Current constraints
 

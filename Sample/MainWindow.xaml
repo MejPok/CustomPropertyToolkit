@@ -13,7 +13,8 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0" Margin="0,50,0,0" >
-            <Label>STRING input, max length 20, EMAIL</Label>
+            <Label Height="43">STRING input, min length 2, max length 14, numbers only,</Label>
+            <Label>Less than IntMessage </Label>
             <TextBox Width="250" Background="AliceBlue" Height="50" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" Margin="0,0,0,10"/>
             <TextBlock Width="250" Background="AntiqueWhite" Height="50"  Text="{Binding Message, ValidatesOnNotifyDataErrors=False}" Grid.Column="1"/>
 
@@ -28,7 +29,7 @@
         
 
         <StackPanel Grid.Column="1" Margin="0,50,0,0" >
-            <Label>Max value, numbers only, maxlength 5</Label>
+            <Label>IntMessage, numbers only, maxlength 5</Label>
             <TextBox Width="250" Background="AliceBlue" Height="50" Text="{Binding IntMessage, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
             <TextBlock Width="250" Background="AntiqueWhite" Height="50"   Text="{Binding IntMessage}" Grid.Column="1"/>
 

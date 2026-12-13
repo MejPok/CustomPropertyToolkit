@@ -5,6 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace Validation.Core.Rules
 {
+    /// <summary>
+    /// Represents a validation rule that validates whether string is a valid phone number.
+    /// </summary>
     public class PhoneNumberRule : IValidationRule<string>, IValidationAttributeFind
     {
         public string AttributeName => "Attributes.Types.PhoneNumberAttribute";

@@ -4,6 +4,9 @@ using Validation.Core;
 
 namespace Validation.Core.Rules
 {
+    /// <summary>
+    /// Validation rule for comparing values, allows comparation using the ComparatorEnum
+    /// </summary>
 
     public class CompareToRule<T> : IValidationRule<T>, IValidationAttributeFind
          where T : IComparable<T>

@@ -5,6 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace Validation.Core.Rules
 {
+    /// <summary>
+    /// Represents a validation rule that allows custom regex values.
+    /// </summary>
     public class RegexRule : IValidationRule<string>, IValidationAttributeFind
     {
         public string RuleName => "Regex Rule";

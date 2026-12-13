@@ -4,6 +4,9 @@ using System.Text;
 
 namespace Validation.Core.Rules
 {
+    /// <summary>
+    /// Represents a validation rule that makes sure a field is not empty.
+    /// </summary>
     public class RequiredRule : IValidationRule<string>, IValidationAttributeFind
     {
         public string RuleName => "Required Rule";
