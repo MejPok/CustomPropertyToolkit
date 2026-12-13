@@ -21,8 +21,12 @@ namespace Sample
         [MaxLength(14, Behavior = ValidationBehavior.Strict)]
         [MinLength(2, Behavior = ValidationBehavior.AllowInvalid)]
         [NumbersOnly(Behavior = ValidationBehavior.AllowInvalid)]
-        [CompareTo(nameof(MaxValue), ComparatorEnum.LessThan)]
+        [CompareTo(nameof(IntMessage), ComparatorEnum.LessThan)]
         public string message = "hey";
+
+        [AutoProperty]
+        [NumbersOnly]
+        [MaxLength(5)]
         public string intMessage = "0";
         public int MaxValue = 123;
 

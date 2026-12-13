@@ -28,7 +28,14 @@ namespace Validation.Core.Rules
             var otherValue = _otherValue();
             int comparison;
 
-            if (otherValue is T sameTypeValue)
+            // Numeric strings must compare by numeric value ("133" < "1233"),
+            // not lexicographically (where "133" would be greater).
+            if (value is string && otherValue is string &&
+                TryCompareAsDecimal(value, otherValue, out var stringNumericComparison))
+            {
+                comparison = stringNumericComparison;
+            }
+            else if (otherValue is T sameTypeValue)
             {
                 comparison = value.CompareTo(sameTypeValue);
             }

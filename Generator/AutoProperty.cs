@@ -116,6 +116,21 @@ namespace Generator
 
             dependencyGenerator.GenerateDictionaryIntoFile(ref source);
 
+            source.AppendLine("private void ValidateDependency(string dependency)");
+            source.AppendLine("{");
+            source.AppendLine("    switch (dependency)");
+            source.AppendLine("    {");
+            foreach (var field in fields.Where(f => !f.IsStatic && f.Name.Length > 0))
+            {
+                var dependentProperty = ValidationGenerator.CreateUnusedValidPropertyName(field.Name, type);
+                source.AppendLine($"        case nameof({dependentProperty}):");
+                source.AppendLine($"            {dependentProperty}ValidationResults.Clear();");
+                source.AppendLine($"            Validate{dependentProperty}({dependentProperty});");
+                source.AppendLine("            break;");
+            }
+            source.AppendLine("    }");
+            source.AppendLine("}");
+
             List<string> propertyNames = new List<string>(); //for generating HasErrors property
             foreach (var filed in fields)
             {
@@ -177,6 +192,11 @@ namespace Generator
             source.AppendLine($"                if(allowSetting){{");
             source.AppendLine($"                    {field.Name} = value;");
             source.AppendLine($"                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName})));");
+            source.AppendLine($"                    if( propertyDependencies.ContainsKey(nameof({propertyName}))){{");
+            source.AppendLine($"                        foreach(string dependency in propertyDependencies[nameof({propertyName})]){{");
+            source.AppendLine($"                            ValidateDependency(dependency);");
+            source.AppendLine("                         }");
+            source.AppendLine("                     }");
             source.AppendLine("                 }");
             source.AppendLine($"                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof({propertyName}HasErrors)));");
             source.AppendLine($"                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasErrors)));");

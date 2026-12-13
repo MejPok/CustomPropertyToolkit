@@ -25,10 +25,10 @@
                 </ListView.View>
             </ListView>
         </StackPanel>
-        <!-- 
+        
 
         <StackPanel Grid.Column="1" Margin="0,50,0,0" >
-            <Label>STRING input, numbers, Compare to MaxValue(123)</Label>
+            <Label>Max value, numbers only, maxlength 5</Label>
             <TextBox Width="250" Background="AliceBlue" Height="50" Text="{Binding IntMessage, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
             <TextBlock Width="250" Background="AntiqueWhite" Height="50"   Text="{Binding IntMessage}" Grid.Column="1"/>
 
@@ -40,6 +40,6 @@
                 </ListView.View>
             </ListView>
         </StackPanel>
-        -->
+        
     </Grid>
 </Window>
